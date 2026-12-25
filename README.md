@@ -6,7 +6,7 @@ BSc Computer Science project, Department of Computer Science, Tharaka University
 
 ## Status
 
-Milestone 1 of 9 is complete: project setup. There are no accounts, uploads or screening yet.
+Milestones 1 and 2 of 9 are complete: project setup, accounts, roles, units, enrolments and permissions. There are no assignments, uploads or screening yet.
 
 ## Run without Docker
 
@@ -41,10 +41,11 @@ You need Python 3.12 and PostgreSQL 18.
 
 3. Edit `.env`: set `DJANGO_SECRET_KEY`, and put your database password in `DATABASE_URL`.
 
-4. Create the tables and start the site. On Linux or macOS use `.venv/bin/python`.
+4. Create the tables, create the first admin account and start the site. On Linux or macOS use `.venv/bin/python`.
 
    ```powershell
    .venv\Scripts\python manage.py migrate
+   .venv\Scripts\python manage.py createsuperuser
    .venv\Scripts\python manage.py runserver
    ```
 
@@ -56,7 +57,27 @@ Copy `.env.example` to `.env`, set `DJANGO_SECRET_KEY` and `POSTGRES_PASSWORD`, 
 
 ```sh
 docker compose up --build
+docker compose exec web python manage.py createsuperuser
 ```
+
+Run the second command in another terminal once the site is up.
+
+## Accounts
+
+Only admins create accounts; there is no public registration. Sign in as an admin and open **Manage**.
+
+1. Add the units.
+2. Open **Users**, then **Import from CSV**, or add people one at a time. The first line of the file must be `name,email,id_number,role,units`, for example:
+
+   ```csv
+   name,email,id_number,role,units
+   Example Student,student@example.org,EX/001,student,COSC 401;COSC 402
+   Example Lecturer,lecturer@example.org,STAFF/001,lecturer,COSC 401
+   ```
+
+3. Send each person their own password link. For accounts added one at a time, or for a forgotten password, select the people under **Users** and choose **Create password links for selected users**.
+
+Five wrong passwords block that email at that network address for 15 minutes. To unblock everyone at once, run `manage.py axes_reset`.
 
 ## Tests and checks
 
@@ -80,5 +101,7 @@ Edit `requirements/base.in` or `requirements/dev.in`, then regenerate the pinned
 
 ## Known limitations
 
-- Milestones 2 to 9 are not built yet.
+- Milestones 3 to 9 are not built yet.
+- The platform does not send email. Admins pass on password links themselves, and an admin who creates a link could use it, so every link is recorded in the audit log.
+- Behind a reverse proxy, the login limit sees the proxy's address for everyone until client address handling is configured.
 - Never commit student work, dataset samples, model weights or `.env`. The `.gitignore` covers the expected locations, but check before committing.
