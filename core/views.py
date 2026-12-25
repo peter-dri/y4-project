@@ -1,18 +1,23 @@
 import logging
 
+from django.contrib.auth.decorators import login_not_required
 from django.db import DatabaseError, connection
 from django.http import JsonResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.views.decorators.http import require_safe
 
 logger = logging.getLogger(__name__)
 
 
+@login_not_required
 @require_safe
 def home(request):
+    if request.user.is_authenticated:
+        return redirect("dashboard")
     return render(request, "home.html")
 
 
+@login_not_required
 @require_safe
 def healthz(request):
     """Report whether the app can reach its database, without exposing details."""

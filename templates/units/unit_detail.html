@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ unit }}{% endblock %}
+{% block content %}
+<h1>{{ unit }}</h1>
+<h2>Lecturers</h2>
+<ul>
+  {% for lecturer in lecturers %}<li>{{ lecturer.name }}</li>{% empty %}<li>None assigned yet</li>{% endfor %}
+</ul>
+{% if students is not None %}
+<h2>Enrolled students</h2>
+{% if students %}
+<table>
+  <thead><tr><th scope="col">Name</th><th scope="col">Registration number</th></tr></thead>
+  <tbody>
+    {% for student in students %}<tr><td>{{ student.name }}</td><td>{{ student.id_number }}</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% else %}<p>No students are enrolled yet.</p>{% endif %}
+{% endif %}
+{% endblock %}

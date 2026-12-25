@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Your units{% endblock %}
+{% block content %}
+<h1>{% if user.role == "admin" %}All units{% else %}Your units{% endif %}</h1>
+{% if units %}
+<ul>
+  {% for unit in units %}<li><a href="{% url 'unit_detail' unit.pk %}">{{ unit }}</a></li>{% endfor %}
+</ul>
+{% elif user.role == "admin" %}
+<p>There are no units yet. <a href="{% url 'admin:units_unit_add' %}">Add a unit</a>.</p>
+{% else %}
+<p>You have not been added to any units yet. If this looks wrong, contact your department's platform administrator.</p>
+{% endif %}
+{% endblock %}

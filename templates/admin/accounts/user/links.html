@@ -1,0 +1,16 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+{% if people %}
+<p><strong>Save these links now: this page cannot be reopened.</strong> Send each person only their own link. Anyone with a link can set that account's password. Each link works once and expires after 3 days.</p>
+<p><a href="{{ download }}" download="password-links.csv">Download as CSV</a></p>
+<table>
+  <thead><tr><th scope="col">Name</th><th scope="col">Number</th><th scope="col">Link</th></tr></thead>
+  <tbody>
+    {% for person, link in people %}<tr><td>{{ person.name }}</td><td>{{ person.id_number }}</td><td><code>{{ link }}</code></td></tr>{% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No links were created.</p>
+{% endif %}
+<p><a href="{% url 'admin:accounts_user_changelist' %}">Back to users</a></p>
+{% endblock %}

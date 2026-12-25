@@ -1,0 +1,17 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<p>The first line must be <code>{{ columns }}</code>. Role is <code>student</code> or <code>lecturer</code>. Separate several unit codes with semicolons. Units must already exist.</p>
+<p>People who already have an account are only added to the units listed. If any line has a problem, nothing is imported.</p>
+{% if errors %}
+<div role="alert">
+  <p><strong>Nothing was imported. Fix these problems and try again:</strong></p>
+  <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+  {% if more_errors %}<p>And {{ more_errors }} more.</p>{% endif %}
+</div>
+{% endif %}
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <input type="submit" value="Import">
+</form>
+{% endblock %}
