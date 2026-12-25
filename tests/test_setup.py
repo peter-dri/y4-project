@@ -52,7 +52,9 @@ def test_healthz_reports_database_failure_without_details(client):
 
 @pytest.mark.django_db
 def test_custom_user_password_is_hashed():
-    user = get_user_model().objects.create_user("synthetic-user", password="synthetic-pass-123")
+    user = get_user_model().objects.create_user(
+        "synthetic@example.org", "synthetic-pass-123", name="S", id_number="S/1", role="student"
+    )
     assert user._meta.label == "accounts.User"
     assert user.password != "synthetic-pass-123"
     assert user.check_password("synthetic-pass-123")
