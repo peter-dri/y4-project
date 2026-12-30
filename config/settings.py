@@ -23,6 +23,11 @@ RECORD_KEY = env.str("RECORD_KEY", default="")
 if not RECORD_KEY or RECORD_KEY == "change-me":
     raise ImproperlyConfigured("Set RECORD_KEY to a random value. See .env.example.")
 
+# True only behind a proxy of your own that sets X-Forwarded-For and X-Forwarded-Proto.
+TRUST_PROXY = env.bool("DJANGO_TRUST_PROXY", default=False)
+if TRUST_PROXY:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=[])
 CSRF_TRUSTED_ORIGINS = env.list("DJANGO_CSRF_TRUSTED_ORIGINS", default=[])
 
@@ -56,6 +61,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.LoginRequiredMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "core.middleware.security_headers",
     "axes.middleware.AxesMiddleware",
 ]
 
@@ -98,6 +104,7 @@ AXES_USERNAME_FORM_FIELD = "username"
 AXES_FAILURE_LIMIT = 5
 AXES_COOLOFF_TIME = timedelta(minutes=15)
 AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+AXES_CLIENT_IP_CALLABLE = "core.network.client_ip"
 AXES_RESET_ON_SUCCESS = True
 AXES_LOCKOUT_TEMPLATE = "registration/locked_out.html"
 AXES_DISABLE_ACCESS_LOG = True  # Sign-ins are recorded in the audit log.
@@ -131,6 +138,8 @@ MEDIA_ROOT = env.path("PRIVATE_FILES_ROOT", default=str(BASE_DIR / "var" / "file
 FILE_UPLOAD_PERMISSIONS = 0o600
 MAX_TEXT_BYTES = env.int("MAX_TEXT_MB", default=20) * 1024 * 1024
 MAX_VIDEO_BYTES = env.int("MAX_VIDEO_MB", default=100) * 1024 * 1024
+# Stops one account from filling the disk. Counted per student and assignment.
+MAX_VERSIONS_PER_DAY = env.int("MAX_VERSIONS_PER_DAY", default=20)
 MIN_WORDS_TO_SCORE = env.int("MIN_WORDS_TO_SCORE", default=200)
 # Splits and evaluation reports. Never commit this folder.
 RESEARCH_DIR = env.str("RESEARCH_DIR", default=str(BASE_DIR / "var" / "research"))

@@ -1,5 +1,6 @@
 import hashlib
 import uuid
+from datetime import timedelta
 
 from django.conf import settings
 from django.core.files.storage import default_storage
@@ -19,6 +20,10 @@ CHAIN_LOCK = 7_301_001  # Any fixed number, used only for this lock.
 
 class SubmissionsClosed(Exception):
     """A decision has been recorded, so this student cannot submit another version."""
+
+
+class TooManyVersions(Exception):
+    """This student has reached the daily limit for this assignment."""
 
 
 def append_record(submission, file_sha256):
@@ -59,6 +64,12 @@ def submit(assignment, student, upload, kind, extension):
             last_record = latest.record if latest else None
             created = last_record is None or last_record.file_sha256 != file_sha256
             if created:
+                since = timezone.now() - timedelta(days=1)
+                recent = Submission.objects.filter(
+                    assignment=assignment, student=student, submitted_at__gt=since
+                )
+                if recent.count() >= settings.MAX_VERSIONS_PER_DAY:
+                    raise TooManyVersions
                 latest = Submission.objects.create(
                     assignment=assignment,
                     student=student,

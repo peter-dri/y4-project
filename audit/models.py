@@ -22,6 +22,7 @@ class AuditEvent(AppendOnlyModel):
         SUBMIT = "submit", "Submitted work"
         DOWNLOAD = "download", "Downloaded a submission"
         VERIFY = "verify", "Checked submission records"
+        PURGE = "purge", "Deleted study data"
         REPORT_VIEW = "report_view", "Opened an evidence report"
         DECISION = "decision", "Recorded a decision"
         REOPEN = "reopen", "Reopened resubmission"

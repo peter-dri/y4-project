@@ -144,7 +144,9 @@ def save_comparison(result, material_ids, matches):
     """Save the outcome. A count of None means that the comparison did not work."""
     with transaction.atomic():
         # The same lock as recording a decision, so the evidence cannot change under it.
-        submission = Submission.objects.select_for_update().get(pk=result.submission_id)
+        submission = Submission.objects.select_for_update().filter(pk=result.submission_id).first()
+        if submission is None:  # Purged meanwhile.
+            return
         current = TextResult.objects.select_for_update().get(pk=result.pk)
         if submission.reviews.exists():
             TextResult.objects.filter(pk=result.pk).update(comparison_waiting=False)

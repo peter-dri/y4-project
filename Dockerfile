@@ -20,4 +20,6 @@ ENV PRIVATE_FILES_ROOT=/data/files CHAIN_EXPORT_FILE=/data/chain/latest_hash.jso
 USER app
 
 EXPOSE 8000
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000"]
+# Threads let slow uploads continue without blocking everyone else.
+CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", \
+     "--worker-class", "gthread", "--workers", "2", "--threads", "8"]

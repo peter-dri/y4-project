@@ -4,6 +4,7 @@ from submissions.models import Submission
 
 from . import queue, text, video
 from .extraction import ExtractionError
+from .models import ScreeningJob
 
 logger = logging.getLogger(__name__)
 
@@ -23,5 +24,5 @@ def run_one():
         # Name the error only: its message could contain student text.
         logger.error("Submission %s: %s", job.submission_id, type(error).__name__)
         queue.retry_or_give_up(job)
-    job.refresh_from_db()
-    return job
+    # Its row may be gone, if the work was purged meanwhile.
+    return ScreeningJob.objects.filter(pk=job.pk).first() or job

@@ -12,7 +12,7 @@ from units.models import Unit
 
 from .forms import AssignmentForm, SubmissionForm
 from .models import Assignment, Submission
-from .services import SubmissionsClosed, submit
+from .services import SubmissionsClosed, TooManyVersions, submit
 from .verification import verify_chain
 
 get_or_post = require_http_methods(["GET", "HEAD", "POST"])
@@ -69,6 +69,9 @@ def assignment_detail(request, pk):
                 )
             except SubmissionsClosed:
                 messages.error(request, "Your lecturer has recorded a decision, so this is closed.")
+                return redirect("assignment_detail", pk)
+            except TooManyVersions:
+                messages.error(request, "You have submitted this many times today. Try tomorrow.")
                 return redirect("assignment_detail", pk)
             if created:
                 messages.success(request, "Your work has been received. This is your receipt.")
