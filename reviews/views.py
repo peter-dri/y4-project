@@ -6,6 +6,7 @@ from django.views.decorators.http import require_POST, require_safe
 
 from audit.models import AuditEvent, record
 from screening.features import FEATURES
+from screening.scoring import TITLES, is_flagged, show_rate
 from submissions.models import Submission
 from submissions.verification import check_submission
 
@@ -16,7 +17,7 @@ from .models import Reopening
 
 def get_submission(request, pk, role=None):
     queryset = Submission.objects.visible_to(request.user).select_related(
-        "assignment__unit", "student", "job", "text_result"
+        "assignment__unit", "student", "job", "text_result__model_version"
     )
     submission = get_object_or_404(queryset, pk=pk)
     if role and request.user.role != role:
@@ -24,9 +25,61 @@ def get_submission(request, pk, role=None):
     return submission
 
 
+def describe_score(result):
+    """Everything needed to explain a score, or None. A score never appears without it."""
+    if result is None or result.risk_score is None:
+        return None
+    model = result.model_version
+    try:
+        artifact = model.load()
+    except ValueError:
+        return None
+    return {
+        "value": result.risk_score,
+        "threshold": artifact["model"]["threshold"],
+        "flagged": is_flagged(artifact["model"], result.risk_score),
+        "base": artifact["model"]["intercept"],
+        "version": model.version,
+        "ranges": artifact["ranges"],
+        "synthetic": model.is_synthetic,
+        "accuracy": [
+            {
+                "title": TITLES[name],
+                "false_positives": show_rate(model.metrics[name]["model"]["false_positive_rate"]),
+                "false_negatives": show_rate(model.metrics[name]["model"]["false_negative_rate"]),
+            }
+            for name in TITLES
+            if name in model.metrics
+        ],
+    }
+
+
+def feature_rows(result, score):
+    if result is None or not result.features:
+        return []
+    rows = []
+    for feature in FEATURES:
+        value = result.features.get(feature.key)
+        row = {"feature": feature, "value": value}
+        if score:
+            low, high = score["ranges"][feature.key]
+            contribution = result.contributions[feature.key]
+            row |= {
+                "low": low,
+                "high": high,
+                "outside": not low <= value <= high,
+                "contribution": contribution,
+                "raises": contribution > 0,
+                "negligible": abs(contribution) < 0.005,  # Shown as 0.00.
+            }
+        rows.append(row)
+    return rows
+
+
 def render_report(request, submission, review_form=None, response_form=None, status=200):
     user = request.user
     result = getattr(submission, "text_result", None)
+    score = describe_score(result)
     newer = submission.assignment.submissions.filter(
         student=submission.student, version__gt=submission.version
     )
@@ -36,9 +89,8 @@ def render_report(request, submission, review_form=None, response_form=None, sta
         "record_problems": check_submission(submission),
         "finished": rules.screening_finished(submission),
         "result": result,
-        "features": [(f, result.features.get(f.key)) for f in FEATURES]
-        if result and result.features
-        else [],
+        "score": score,
+        "features": feature_rows(result, score),
         "reviews": submission.reviews.select_related("lecturer"),
         "responses": submission.responses.all(),
         "newer_exists": newer.exists(),
@@ -66,14 +118,19 @@ def report(request, pk):
 @require_POST
 def decide(request, pk):
     submission = get_submission(request, pk, role=request.user.Role.LECTURER)
+    unread = "Read the finished evidence report before recording a decision."
     if not rules.has_opened_report(request.user, submission):
-        messages.error(request, "Read the finished evidence report before recording a decision.")
+        messages.error(request, unread)
         return redirect("report", pk)
     form = ReviewForm(request.POST)
     if not form.is_valid():
         return render_report(request, submission, review_form=form, status=422)
     with transaction.atomic():
-        Submission.objects.select_for_update().get(pk=pk)  # One decision at a time.
+        # One decision at a time. Check again, in case the score changed since the first check.
+        locked = Submission.objects.select_for_update().get(pk=pk)
+        if not rules.has_opened_report(request.user, locked):
+            messages.error(request, unread)
+            return redirect("report", pk)
         latest = submission.reviews.first()
         new = (request.user.pk, form.cleaned_data["decision"], form.cleaned_data["notes"])
         # Pressing the button twice must not record the same decision twice.

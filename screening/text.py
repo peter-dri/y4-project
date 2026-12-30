@@ -8,6 +8,7 @@ import sys
 from django.conf import settings
 
 from . import features
+from .activation import score_fields
 from .extraction import ExtractionError
 from .models import TextResult
 
@@ -63,4 +64,12 @@ def screen(submission):
         "excluded": extracted["excluded"],
         **analyse(extracted["text"]),
     }
-    return lambda: TextResult.objects.update_or_create(submission=submission, defaults=values)
+
+    def save():
+        scorable = TextResult(**values).can_be_scored
+        TextResult.objects.update_or_create(
+            submission=submission,
+            defaults={**values, **score_fields(values["features"], scorable)},
+        )
+
+    return save

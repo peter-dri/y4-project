@@ -23,7 +23,12 @@
 {% if submission.kind == "text" %}
 <section aria-labelledby="score">
 <h2 id="score">Risk score</h2>
-{% if submission.status == "failed" %}<p>Risk score not available: the file could not be screened. {{ submission.job.error }}</p>
+{% if score %}
+{% if score.synthetic %}<p class="notice"><strong>This model was trained on synthetic test data. The score means nothing.</strong></p>{% endif %}
+<p class="score"><strong>{{ score.value|floatformat:1 }}</strong> out of 100</p>
+<p>{% if score.flagged %}At or above the review threshold of {{ score.threshold|floatformat:1 }}, so this work is flagged for review.{% else %}Below the review threshold of {{ score.threshold|floatformat:1 }}.{% endif %} Model version: {{ score.version }}.</p>
+<p><strong>This is not the probability that the student used AI.</strong> It shows how closely the features below resemble the AI-written samples the model learned from.</p>
+{% elif submission.status == "failed" %}<p>Risk score not available: the file could not be screened. {{ submission.job.error }}</p>
 {% elif result.warnings %}<p>Risk score not available for this text:</p>
 <ul>{% for label in result.warning_labels %}<li>{{ label }}</li>{% endfor %}</ul>
 {% else %}<p>Risk score not available: no trained model.</p>{% endif %}
@@ -36,15 +41,18 @@
 <table class="stack" role="table">
   <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Feature</th><th role="columnheader" scope="col">Value</th><th role="columnheader" scope="col">Typical human range</th><th role="columnheader" scope="col">Contribution</th></tr></thead>
   <tbody role="rowgroup">
-    {% for feature, value in features %}<tr role="row">
-      <th role="rowheader" scope="row">{{ feature.label }}<span class="explanation">{{ feature.explanation }}</span></th>
-      <td role="cell" data-label="Value">{% if value is None %}Not enough text{% else %}{{ value|floatformat:2 }}{% endif %}</td>
-      <td role="cell" data-label="Typical human range">Not available</td>
-      <td role="cell" data-label="Contribution">Not available</td>
+    {% for row in features %}<tr role="row">
+      <th role="rowheader" scope="row">{{ row.feature.label }}<span class="explanation">{{ row.feature.explanation }}</span></th>
+      <td role="cell" data-label="Value">{% if row.value is None %}Not enough text{% else %}{{ row.value|floatformat:2 }}{% endif %}</td>
+      <td role="cell" data-label="Typical human range">{% if score %}{{ row.low|floatformat:2 }} to {{ row.high|floatformat:2 }}{% if row.outside %} (value is outside){% endif %}{% else %}Not available{% endif %}</td>
+      <td role="cell" data-label="Contribution">{% if score %}{% if row.negligible %}Almost no effect (0.00){% elif row.raises %}Raises score (+{{ row.contribution|floatformat:2 }}){% else %}Lowers score ({{ row.contribution|floatformat:2 }}){% endif %}{% else %}Not available{% endif %}</td>
     </tr>{% endfor %}
   </tbody>
 </table>
-<p>Typical ranges and contributions come from a trained model, and none is active yet.</p>
+{% if score %}
+<p>Values outside the typical range are common in genuine student writing. By definition, about 10% of the human development samples fall outside the range for each feature. The ranges come from public datasets and may not reflect Tharaka students.</p>
+<p>The contributions are added to a starting value of {{ score.base|floatformat:2 }}, and the total is converted to a score from 0 to 100. A larger number, positive or negative, matters more.</p>
+{% else %}<p>Typical ranges and contributions are shown only with a risk score.</p>{% endif %}
 <details><summary>Show the text that was analysed</summary>{{ result.extracted_text|linebreaks }}</details>
 {% else %}<p>There are no features to show for this submission.</p>{% endif %}
 </section>
@@ -72,7 +80,13 @@
 
 <section aria-labelledby="accuracy">
 <h2 id="accuracy">Measured accuracy</h2>
-<p>Not yet evaluated.</p>
+{% if score.accuracy %}
+<p>How often this model was wrong on samples it had not seen. A false positive is human writing that was flagged. A false negative is AI-generated writing that was not.</p>
+{% for item in score.accuracy %}
+<h3>{{ item.title }}</h3>
+<ul><li>False-positive rate: {{ item.false_positives }}</li><li>False-negative rate: {{ item.false_negatives }}</li></ul>
+{% endfor %}
+{% else %}<p>Not yet evaluated.</p>{% endif %}
 </section>
 
 <section aria-labelledby="decision">

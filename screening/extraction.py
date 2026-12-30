@@ -155,8 +155,16 @@ def read_docx(path):
     return finish([block for block in blocks if block], [])
 
 
+def read_txt(path):
+    """Only for dataset samples: students cannot upload plain text files."""
+    text = clean(Path(path).read_bytes().decode("utf-8-sig", "replace"))
+    separator = r"\n\s*\n" if re.search(r"\n\s*\n", text.strip()) else r"\n"
+    blocks = [" ".join(block.split()) for block in re.split(separator, text)]
+    return finish([block for block in blocks if block], [])
+
+
 def extract(path):
-    readers = {".pdf": read_pdf, ".docx": read_docx}
+    readers = {".pdf": read_pdf, ".docx": read_docx, ".txt": read_txt}
     return readers[Path(path).suffix.lower()](str(path))
 
 

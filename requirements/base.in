@@ -5,4 +5,5 @@ gunicorn
 psycopg[binary]
 pypdf[crypto]
 python-docx
+scikit-learn
 whitenoise

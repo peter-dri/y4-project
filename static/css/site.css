@@ -78,6 +78,8 @@ button.secondary { background: #fff; color: var(--accent); }
 .entry h3 { margin-bottom: 0; }
 form > div { margin-bottom: 1rem; }
 
+.score strong { font-size: 2rem; }
+
 dl > div { display: grid; grid-template-columns: 12rem 1fr; gap: 1rem; padding: .4rem 0; border-bottom: 1px solid var(--line); }
 dt { font-weight: 600; }
 dd { margin: 0; overflow-wrap: anywhere; }
