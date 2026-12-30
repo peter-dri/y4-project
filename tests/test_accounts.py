@@ -187,4 +187,5 @@ def test_unit_form_rejects_wrong_role_and_audits_enrolment(client, world):
     assert enrol(world.student_a).status_code == 302
     assert unit.students.get() == world.student_a
     event = AuditEvent.objects.get(action="admin_change")
-    assert world.student_a.id_number in str(event.detail)
+    assert event.detail["accounts"] == [{"action": "added", "account": world.student_a.pk}]
+    assert world.student_a.id_number not in str(event.detail)
