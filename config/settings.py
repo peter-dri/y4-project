@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "accounts",
     "audit",
     "core",
+    "reviews",
     "screening",
     "submissions",
     "units",

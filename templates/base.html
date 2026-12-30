@@ -23,7 +23,7 @@
     </nav>
   </header>
   <main id="main">
-    {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+    {% for message in messages %}<p class="notice screen-only" role="status">{{ message }}</p>{% endfor %}
     {% block content %}{% endblock %}</main>
   <footer class="site-footer">
     Research prototype, Department of Computer Science, Tharaka University

@@ -1,15 +1,18 @@
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
+from django.db.models import OuterRef, Subquery
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_safe
 
 from audit.models import AuditEvent, record
+from reviews import rules
+from reviews.models import Review
 from units.models import Unit
 
 from .forms import AssignmentForm, SubmissionForm
 from .models import Assignment, Submission
-from .services import submit
+from .services import SubmissionsClosed, submit
 from .verification import verify_chain
 
 get_or_post = require_http_methods(["GET", "HEAD", "POST"])
@@ -60,20 +63,27 @@ def assignment_detail(request, pk):
     if user.role == user.Role.STUDENT:
         form = SubmissionForm(request.POST or None, request.FILES or None, assignment=assignment)
         if request.method == "POST" and form.is_valid():
-            submission, created = submit(
-                assignment, user, form.cleaned_data["file"], form.kind, form.extension
-            )
+            try:
+                submission, created = submit(
+                    assignment, user, form.cleaned_data["file"], form.kind, form.extension
+                )
+            except SubmissionsClosed:
+                messages.error(request, "Your lecturer has recorded a decision, so this is closed.")
+                return redirect("assignment_detail", pk)
             if created:
                 messages.success(request, "Your work has been received. This is your receipt.")
             else:
                 messages.info(request, "You had already submitted this exact file.")
             return redirect("submission_detail", submission.pk)
         context["form"] = form
+        context["closed"] = rules.is_closed(assignment, user)
     elif request.method == "POST":
         raise PermissionDenied
     else:
         # By name, never by any screening result.
         submissions = submissions.order_by("student__name", "student_id", "-version")
+    latest_decision = Review.objects.filter(submission=OuterRef("pk")).values("decision")[:1]
+    submissions = submissions.annotate(decision=Subquery(latest_decision))
     context["submissions"] = submissions.select_related("student", "assignment")
     return render(request, "submissions/assignment_detail.html", context)
 
@@ -86,7 +96,11 @@ def submission_detail(request, pk):
         ),
         pk=pk,
     )
-    context = {"submission": submission, "record": submission.record}
+    context = {
+        "submission": submission,
+        "record": submission.record,
+        "can_open_report": rules.can_open_report(request.user, submission),
+    }
     return render(request, "submissions/submission_detail.html", context)
 
 

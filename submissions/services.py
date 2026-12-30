@@ -7,6 +7,7 @@ from django.db import connection, transaction
 from django.utils import timezone
 
 from audit.models import AuditEvent, record
+from reviews.rules import is_closed
 from screening.models import ScreeningJob
 
 from .chain import GENESIS_HASH, pseudonym, record_hash
@@ -14,6 +15,10 @@ from .models import Submission, SubmissionRecord
 from .validation import clean_filename
 
 CHAIN_LOCK = 7_301_001  # Any fixed number, used only for this lock.
+
+
+class SubmissionsClosed(Exception):
+    """A decision has been recorded, so this student cannot submit another version."""
 
 
 def append_record(submission, file_sha256):
@@ -48,6 +53,8 @@ def submit(assignment, student, upload, kind, extension):
         with transaction.atomic():
             with connection.cursor() as cursor:
                 cursor.execute("SELECT pg_advisory_xact_lock(%s)", [CHAIN_LOCK])
+            if is_closed(assignment, student):
+                raise SubmissionsClosed
             latest = Submission.objects.filter(assignment=assignment, student=student).first()
             last_record = latest.record if latest else None
             created = last_record is None or last_record.file_sha256 != file_sha256

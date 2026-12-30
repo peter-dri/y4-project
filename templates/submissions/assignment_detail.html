@@ -7,6 +7,7 @@
 Accepts {% if assignment.accepts_text %}PDF and DOCX{% endif %}{% if assignment.accepts_text and assignment.accepts_video %}, {% endif %}{% if assignment.accepts_video %}MP4, MOV and WebM{% endif %}.</p>
 {{ assignment.instructions|linebreaks }}
 {% if user.role == "student" %}
+{% if closed %}<p class="notice">Your lecturer has recorded a decision, so you cannot submit another version unless they reopen it.</p>{% else %}
 <h2>{% if submissions %}Submit a new version{% else %}Submit your work{% endif %}</h2>
 {% if assignment.is_past_due %}<p class="notice">The due date has passed. You can still submit, but your work will be marked as late.</p>{% endif %}
 <form method="post" enctype="multipart/form-data">
@@ -14,6 +15,7 @@ Accepts {% if assignment.accepts_text %}PDF and DOCX{% endif %}{% if assignment.
   {{ form.as_p }}
   <button>Submit</button>
 </form>
+{% endif %}
 <h2>Your submissions</h2>
 {% elif user.role == "lecturer" %}
 <p><a href="{% url 'assignment_edit' assignment.pk %}">Edit this assignment</a></p>
@@ -22,13 +24,14 @@ Accepts {% if assignment.accepts_text %}PDF and DOCX{% endif %}{% if assignment.
 {% if user.role != "admin" %}
 {% if submissions %}
 <table>
-  <thead><tr>{% if user.role == "lecturer" %}<th scope="col">Student</th>{% endif %}<th scope="col">Version</th><th scope="col">Submitted</th><th scope="col">Status</th></tr></thead>
+  <thead><tr>{% if user.role == "lecturer" %}<th scope="col">Student</th>{% endif %}<th scope="col">Version</th><th scope="col">Submitted</th><th scope="col">Status</th><th scope="col">Evidence report</th></tr></thead>
   <tbody>
     {% for item in submissions %}<tr>
       {% if user.role == "lecturer" %}<td>{{ item.student }}</td>{% endif %}
       <td><a href="{% url 'submission_detail' item.pk %}">Version {{ item.version }}</a></td>
       <td>{{ item.submitted_at|date:"j M Y, H:i" }}{% if item.is_late %} (late){% endif %}</td>
       <td>{{ item.get_status_display }}</td>
+      <td>{% if user.role == "lecturer" or item.decision %}<a href="{% url 'report' item.pk %}">Open report</a>{% endif %} {% if item.decision == "no_action" %}No action{% elif item.decision == "discuss" %}Discussion requested{% elif item.decision == "concern" %}Concern recorded{% else %}Awaiting review{% endif %}</td>
     </tr>{% endfor %}
   </tbody>
 </table>

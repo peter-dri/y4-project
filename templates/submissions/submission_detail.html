@@ -19,4 +19,6 @@
 {% elif "no_text" in submission.text_result.warnings %}<p class="notice"><strong>No readable text found.</strong> This can happen with scanned pages or photos. If you have the original document, submit that instead.</p>{% endif %}
 <p>The file hash is a fingerprint of the exact file received. If the file changes in any way, its hash no longer matches.</p>
 <p><a href="{% url 'submission_file' submission.pk %}">Download the file</a></p>
+{% if can_open_report %}<p><a href="{% url 'report' submission.pk %}">Open the evidence report</a></p>
+{% else %}<p>You can read the evidence report once your lecturer has recorded a decision.</p>{% endif %}
 {% endblock %}

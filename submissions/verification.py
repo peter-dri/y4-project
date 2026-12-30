@@ -53,18 +53,52 @@ def stored_file_hash(name):
         return hashlib.file_digest(file, "sha256").hexdigest()
 
 
-def check_file(row, submission, purged, report):
+RECORD_FIELDS = (
+    "sequence",
+    "submission_id",
+    "student_pseudonym",
+    "assignment_id",
+    "file_sha256",
+    "submitted_at",
+    "previous_hash",
+)
+
+
+def check_record(row, submission):
+    """Compare one record with its own hash and with the submission it describes."""
+    problems = []
+    if record_hash(**{name: getattr(row, name) for name in RECORD_FIELDS}) != row.record_hash:
+        problems.append("the record has been changed")
+    if submission and (
+        pseudonym(submission.student_id, settings.RECORD_KEY),
+        submission.assignment_id,
+        submission.submitted_at,
+    ) != (row.student_pseudonym, row.assignment_id, row.submitted_at):
+        problems.append("the submission's details do not match the record")
+    return problems
+
+
+def check_file(row, submission, purged):
+    """Returns (problems, whether the file was purged on purpose)."""
     if submission and submission.file and default_storage.exists(submission.file.name):
         try:
             if stored_file_hash(submission.file.name) != row.file_sha256:
-                report.problems.append(f"Record {row.sequence}: the file has been changed")
+                return ["the file has been changed"], False
         except OSError:
-            report.problems.append(f"Record {row.sequence}: the file cannot be read")
-    elif row.submission_id in purged:
-        report.purged += 1
-    else:
-        missing = "file" if submission else "submission"
-        report.problems.append(f"Record {row.sequence}: the {missing} is missing")
+            return ["the file cannot be read"], False
+        return [], False
+    if row.submission_id in purged:
+        return [], True
+    return [f"the {'file' if submission else 'submission'} is missing"], False
+
+
+def check_submission(submission):
+    """Check one submission's file and record. verify_chain also checks the links between them."""
+    row = submission.record
+    if row is None:
+        return ["There is no record of this submission"]
+    problems = check_record(row, submission) + check_file(row, submission, purged=())[0]
+    return [problem[0].upper() + problem[1:] for problem in problems]
 
 
 def verify_chain():
@@ -93,28 +127,11 @@ def verify_chain():
             report.problems.append(f"Records are missing before record {row.sequence}")
         if row.previous_hash != previous_hash:
             report.problems.append(f"{where}: the link to the previous record is broken")
-        fields = {
-            name: getattr(row, name)
-            for name in (
-                "sequence",
-                "submission_id",
-                "student_pseudonym",
-                "assignment_id",
-                "file_sha256",
-                "submitted_at",
-                "previous_hash",
-            )
-        }
-        if record_hash(**fields) != row.record_hash:
-            report.problems.append(f"{where}: the record has been changed")
         submission = submissions.get(row.submission_id)
-        if submission and (
-            pseudonym(submission.student_id, settings.RECORD_KEY),
-            submission.assignment_id,
-            submission.submitted_at,
-        ) != (row.student_pseudonym, row.assignment_id, row.submitted_at):
-            report.problems.append(f"{where}: the submission's details do not match the record")
-        check_file(row, submission, purged, report)
+        file_problems, was_purged = check_file(row, submission, purged)
+        report.purged += was_purged
+        for problem in check_record(row, submission) + file_problems:
+            report.problems.append(f"{where}: {problem}")
         expected_sequence, previous_hash = row.sequence + 1, row.record_hash
 
     recorded = SubmissionRecord.objects.filter(submission_id=OuterRef("pk"))

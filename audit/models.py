@@ -20,6 +20,10 @@ class AuditEvent(AppendOnlyModel):
         SUBMIT = "submit", "Submitted work"
         DOWNLOAD = "download", "Downloaded a submission"
         VERIFY = "verify", "Checked submission records"
+        REPORT_VIEW = "report_view", "Opened an evidence report"
+        DECISION = "decision", "Recorded a decision"
+        REOPEN = "reopen", "Reopened resubmission"
+        RESPONSE = "response", "Responded to a report"
 
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
     action = models.CharField(max_length=30, choices=Action)

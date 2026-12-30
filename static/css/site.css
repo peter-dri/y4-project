@@ -42,7 +42,7 @@ h1 { line-height: 1.25; }
 .site-header nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
 .site-header form { margin: 0; }
 
-input:not([type="hidden"]):not([type="checkbox"]), textarea {
+input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), textarea {
   display: block;
   width: 100%;
   max-width: 24rem;
@@ -64,4 +64,35 @@ button {
 button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 table { width: 100%; border-collapse: collapse; }
-th, td { padding: .5rem; border-bottom: 1px solid var(--line); text-align: left; overflow-wrap: anywhere; }
+th, td { padding: .5rem; border-bottom: 1px solid var(--line); text-align: left; overflow-wrap: break-word; }
+
+h2 { margin-top: 2rem; line-height: 1.3; }
+code { overflow-wrap: anywhere; }
+input[type="radio"], input[type="checkbox"] { margin-right: .5rem; }
+textarea { max-width: 100%; }
+button.secondary { background: #fff; color: var(--accent); }
+.errorlist { padding-left: 1.2rem; font-weight: 600; }
+.helptext, .meta, .explanation { color: var(--muted); font-size: .9rem; }
+.explanation { display: block; font-weight: 400; }
+.entry { padding: 0 1rem; margin: 1rem 0; border: 1px solid var(--line); border-radius: 4px; overflow-wrap: anywhere; }
+.entry h3 { margin-bottom: 0; }
+form > div { margin-bottom: 1rem; }
+
+dl > div { display: grid; grid-template-columns: 12rem 1fr; gap: 1rem; padding: .4rem 0; border-bottom: 1px solid var(--line); }
+dt { font-weight: 600; }
+dd { margin: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 40rem) {
+  dl > div { grid-template-columns: 1fr; gap: 0; }
+  .stack thead { position: absolute; left: -999px; }
+  .stack tr { display: block; padding: .75rem 0; border-bottom: 1px solid var(--line); }
+  .stack th, .stack td { display: block; padding: .15rem 0; border: 0; }
+  .stack td::before { content: attr(data-label) ": "; color: var(--muted); }
+}
+
+@media print {
+  .site-header nav, .skip-link, .screen-only, details:not([open]) { display: none !important; }
+  main, .site-header, .site-footer { max-width: none; padding: 0; }
+  h2, h3 { break-after: avoid; }
+  tr, .entry, dl > div { break-inside: avoid; }
+}
