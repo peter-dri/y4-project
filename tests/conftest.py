@@ -1,6 +1,13 @@
+import io
+import zipfile
+from datetime import timedelta
+
 import pytest
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.utils import timezone
 
 from accounts.models import User
+from submissions.models import Assignment
 from units.models import Enrolment, Unit, UnitLecturer
 
 PASSWORD = "synthetic-pass-123"
@@ -41,3 +48,31 @@ def world(make_user):
         UnitLecturer.objects.create(unit=unit, lecturer=lecturer)
         Enrolment.objects.create(unit=unit, student=student)
     return World
+
+
+@pytest.fixture(autouse=True)
+def private_files(settings, tmp_path):
+    """Keep test uploads and exports out of the real folders."""
+    settings.MEDIA_ROOT = tmp_path / "files"
+    settings.CHAIN_EXPORT_FILE = str(tmp_path / "outside" / "latest.jsonl")
+    return tmp_path
+
+
+def pdf(text="one", name="essay.pdf"):
+    """Synthetic: just enough to look like a PDF."""
+    return SimpleUploadedFile(name, f"%PDF-1.7\nsynthetic {text}\n%%EOF".encode())
+
+
+def docx(name="essay.docx", members=("[Content_Types].xml", "word/document.xml")):
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        for member in members:
+            archive.writestr(member, "<synthetic/>")
+    return SimpleUploadedFile(name, buffer.getvalue())
+
+
+@pytest.fixture
+def assignment(world):
+    return Assignment.objects.create(
+        unit=world.unit_a, title="Essay One", due_at=timezone.now() + timedelta(days=7)
+    )

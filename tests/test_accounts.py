@@ -4,7 +4,8 @@ from django.db import IntegrityError
 from django.urls import reverse
 
 from accounts.models import User
-from audit.models import AppendOnlyError, AuditEvent
+from audit.models import AuditEvent
+from core.append_only import AppendOnlyError
 from units.models import Unit
 
 from .conftest import PASSWORD

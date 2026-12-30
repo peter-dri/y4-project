@@ -67,6 +67,12 @@ def test_settings_reject_missing_secret_key(key):
     assert "Set DJANGO_SECRET_KEY" in result.stderr
 
 
+def test_settings_reject_missing_record_key():
+    result = load_settings(RECORD_KEY="change-me")
+    assert result.returncode != 0
+    assert "Set RECORD_KEY" in result.stderr
+
+
 def test_settings_reject_other_databases():
     result = load_settings(DATABASE_URL="sqlite:///test.sqlite3")
     assert result.returncode != 0
