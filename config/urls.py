@@ -4,6 +4,7 @@ from django.urls import path
 
 from accounts import views as account_views
 from core import views as core_views
+from materials import views as material_views
 from reviews import views as review_views
 from submissions import views as submission_views
 from units import views as unit_views
@@ -26,6 +27,9 @@ urlpatterns = [
         submission_views.assignment_create,
         name="assignment_create",
     ),
+    path("units/<int:unit_pk>/materials/", material_views.material_list, name="material_list"),
+    path("materials/<int:pk>/file/", material_views.material_file, name="material_file"),
+    path("materials/<int:pk>/remove/", material_views.material_remove, name="material_remove"),
     path("assignments/<int:pk>/", submission_views.assignment_detail, name="assignment_detail"),
     path("assignments/<int:pk>/edit/", submission_views.assignment_edit, name="assignment_edit"),
     path("submissions/<int:pk>/", submission_views.submission_detail, name="submission_detail"),

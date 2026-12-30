@@ -55,9 +55,10 @@ def rescore_undecided():
             if submission.reviews.exists():
                 continue
             result = submission.text_result
-            for name, value in score_fields(result.features, result.can_be_scored).items():
+            scores = score_fields(result.features, result.can_be_scored)
+            for name, value in scores.items():
                 setattr(result, name, value)
-            result.save()
+            result.save(update_fields=list(scores))
             # Lecturers must open the changed report again before deciding.
             ScreeningJob.objects.filter(submission=submission).update(finished_at=timezone.now())
             count += result.risk_score is not None

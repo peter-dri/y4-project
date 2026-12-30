@@ -17,6 +17,8 @@ class AuditEvent(AppendOnlyModel):
         ADMIN_DELETE = "admin_delete", "Deleted a record"
         ASSIGNMENT_ADD = "assignment_add", "Added an assignment"
         ASSIGNMENT_CHANGE = "assignment_change", "Changed an assignment"
+        MATERIAL_ADD = "material_add", "Added course material"
+        MATERIAL_REMOVE = "material_remove", "Removed course material"
         SUBMIT = "submit", "Submitted work"
         DOWNLOAD = "download", "Downloaded a submission"
         VERIFY = "verify", "Checked submission records"

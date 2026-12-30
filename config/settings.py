@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "accounts",
     "audit",
     "core",
+    "materials",
     "research",
     "reviews",
     "screening",
@@ -133,6 +134,10 @@ MAX_VIDEO_BYTES = env.int("MAX_VIDEO_MB", default=100) * 1024 * 1024
 MIN_WORDS_TO_SCORE = env.int("MIN_WORDS_TO_SCORE", default=200)
 # Splits and evaluation reports. Never commit this folder.
 RESEARCH_DIR = env.str("RESEARCH_DIR", default=str(BASE_DIR / "var" / "research"))
+# Course-material comparison. Without these files the platform works, but does not compare.
+EMBEDDING_MODEL_DIR = env.str(
+    "EMBEDDING_MODEL_DIR", default=str(BASE_DIR / "models" / "all-MiniLM-L6-v2")
+)
 SCREENING_TIMEOUT_SECONDS = env.int("SCREENING_TIMEOUT_SECONDS", default=60)
 CHAIN_EXPORT_FILE = env.str(
     "CHAIN_EXPORT_FILE", default=str(BASE_DIR / "var" / "chain" / "latest_hash.jsonl")

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Course materials{% endblock %}
+{% block content %}
+<p><a href="{% url 'unit_detail' unit.pk %}">{{ unit }}</a></p>
+<h1>Course materials</h1>
+<p>Evidence reports show the passages in these files that are closest to a student's work.</p>
+{% if materials %}
+<table class="stack" role="table">
+  <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">File</th><th role="columnheader" scope="col">Used for</th><th role="columnheader" scope="col">Status</th><th role="columnheader" scope="col">Action</th></tr></thead>
+  <tbody role="rowgroup">
+    {% for item in materials %}<tr role="row">
+      <th role="rowheader" scope="row"><a href="{% url 'material_file' item.pk %}">{{ item }}</a></th>
+      <td role="cell" data-label="Used for">{{ item.assignment|default:"Every assignment" }}</td>
+      <td role="cell" data-label="Status">{{ item.get_status_display }}{% if item.error %}. {{ item.error }}{% endif %}</td>
+      <td role="cell"><form method="post" action="{% url 'material_remove' item.pk %}">{% csrf_token %}<button class="secondary" aria-label="Remove {{ item }}">Remove</button></form></td>
+    </tr>{% endfor %}
+  </tbody>
+</table>
+{% else %}<p>Nothing has been added yet.</p>{% endif %}
+<h2>Add a file</h2>
+<p class="notice">Students can read matching passages from these files in their own reports. Do not add marking guides, exam papers or other private documents.</p>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_div }}
+  <button>Add file</button>
+</form>
+<p>Adding or removing a file updates the reports of work that has no decision yet. Lecturers then need to open those reports again before deciding. Reports with a decision do not change.</p>
+{% endblock %}

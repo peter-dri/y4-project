@@ -1,0 +1,6 @@
+# Needed only by the worker, for course-material comparison.
+# This index has builds of PyTorch without the very large graphics-card packages.
+--extra-index-url https://download.pytorch.org/whl/cpu
+-c base.txt
+sentence-transformers
+torch

@@ -59,7 +59,23 @@
 
 <section aria-labelledby="materials">
 <h2 id="materials">Closest course-material passages</h2>
-<p>Course-material comparison is not available yet.</p>
+<p>These are the parts of this work closest in meaning to the unit's course materials. This is separate from the risk score and does not affect it.</p>
+{% if result.comparison_waiting and not reviews %}<p class="notice">{% if result.compared_materials is None %}The comparison has not finished yet.{% else %}The course materials have changed since this comparison, and it is waiting to be updated.{% endif %}</p>{% endif %}
+{% if matches %}
+{% for match in matches %}
+<article class="entry">
+  <h3>Similarity {{ match.similarity|floatformat:2 }}</h3>
+  <div class="side-by-side">
+    <div><h4>This work</h4><p>{{ match.submission_passage }}</p></div>
+    <div><h4>{{ match.chunk.material }}, passage {{ match.chunk.position }}</h4><p>{{ match.chunk.text }}</p></div>
+  </div>
+</article>
+{% endfor %}
+<p>Similarity compares meaning, not exact words. A value near 1 means very similar, and a value near 0 means unrelated. It is not a percentage of copied text. Compared with {{ result.compared_materials }} course file{{ result.compared_materials|pluralize }}.</p>
+{% elif result.compared_materials == 0 %}<p>No course materials were available for this assignment.</p>
+{% elif result.compared_materials %}<p>There was not enough text to compare.</p>
+{% elif not result.comparison_waiting or reviews %}<p>This work has not been compared with course materials.</p>{% endif %}
+<p><strong>A low match does not indicate misuse.</strong> Students may use other valid sources. A high match is not a sign of wrongdoing either: work on the same topic often resembles the course notes.</p>
 </section>
 {% else %}
 <section aria-labelledby="video">

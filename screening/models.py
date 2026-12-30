@@ -45,6 +45,9 @@ class TextResult(models.Model):
     model_version = models.ForeignKey(
         "ModelVersion", null=True, blank=True, on_delete=models.PROTECT, related_name="results"
     )
+    # Course-material comparison runs after screening. The count is empty until it has worked.
+    comparison_waiting = models.BooleanField(default=True, db_index=True)
+    compared_materials = models.PositiveIntegerField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now=True)
 
     class Meta:

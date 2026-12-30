@@ -76,6 +76,13 @@ def feature_rows(result, score):
     return rows
 
 
+def course_matches(result):
+    if result is None:
+        return []
+    matches = result.matches.select_related("chunk__material")
+    return matches.defer("chunk__embedding", "chunk__material__extracted_text")
+
+
 def render_report(request, submission, review_form=None, response_form=None, status=200):
     user = request.user
     result = getattr(submission, "text_result", None)
@@ -91,6 +98,7 @@ def render_report(request, submission, review_form=None, response_form=None, sta
         "result": result,
         "score": score,
         "features": feature_rows(result, score),
+        "matches": course_matches(result),
         "reviews": submission.reviews.select_related("lecturer"),
         "responses": submission.responses.all(),
         "newer_exists": newer.exists(),

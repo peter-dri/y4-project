@@ -47,14 +47,16 @@ def is_prose(block):
     return bool(ENDS_SENTENCE.search(block)) or len(block.split()) >= 20
 
 
-def finish(blocks, excluded):
-    """Drop everything from the reference list on, then keep only the prose blocks."""
+def finish(blocks, excluded, prose_only):
+    """Drop everything from the reference list on. For student work, keep only the prose."""
     for index in range(len(blocks) - 1, 0, -1):
         # A heading this early is more likely a contents entry than the real list.
         if REFERENCES.fullmatch(blocks[index].strip()) and index >= len(blocks) * 0.3:
             blocks, excluded = blocks[:index], [*excluded, "reference list"]
             break
-    return Extracted("\n\n".join(block for block in blocks if is_prose(block)), excluded)
+    if prose_only:
+        blocks = [block for block in blocks if is_prose(block)]
+    return Extracted("\n\n".join(blocks), excluded)
 
 
 def remove_running_lines(pages):
@@ -103,7 +105,7 @@ def join_lines(lines):
     return [*blocks, current] if current else blocks
 
 
-def read_pdf(path):
+def read_pdf(path, prose_only):
     from pypdf import PasswordType, PdfReader
 
     try:
@@ -135,10 +137,10 @@ def read_pdf(path):
     pages = remove_running_lines(pages)
     if len(pages) > 1 and any(pages[1:]) and pages[0] and looks_like_cover(pages[0]):
         pages, excluded = pages[1:], ["cover page"]
-    return finish(join_lines([line for page in pages for line in page]), excluded)
+    return finish(join_lines([line for page in pages for line in page]), excluded, prose_only)
 
 
-def read_docx(path):
+def read_docx(path, prose_only):
     from docx import Document
 
     try:
@@ -152,20 +154,21 @@ def read_docx(path):
         ) from None
     if sum(map(len, blocks)) > MAX_CHARACTERS:
         raise ExtractionError("This document contains too much text to screen.")
-    return finish([block for block in blocks if block], [])
+    return finish([block for block in blocks if block], [], prose_only)
 
 
-def read_txt(path):
+def read_txt(path, prose_only):
     """Only for dataset samples: students cannot upload plain text files."""
     text = clean(Path(path).read_bytes().decode("utf-8-sig", "replace"))
     separator = r"\n\s*\n" if re.search(r"\n\s*\n", text.strip()) else r"\n"
     blocks = [" ".join(block.split()) for block in re.split(separator, text)]
-    return finish([block for block in blocks if block], [])
+    return finish([block for block in blocks if block], [], prose_only)
 
 
-def extract(path):
+def extract(path, prose_only=True):
+    """Course material keeps its short lines, because slides consist mostly of them."""
     readers = {".pdf": read_pdf, ".docx": read_docx, ".txt": read_txt}
-    return readers[Path(path).suffix.lower()](str(path))
+    return readers[Path(path).suffix.lower()](str(path), prose_only)
 
 
 def limit_memory():
@@ -179,7 +182,7 @@ def limit_memory():
 if __name__ == "__main__":
     limit_memory()
     try:
-        output = asdict(extract(sys.argv[1]))
+        output = asdict(extract(sys.argv[1], prose_only=sys.argv[2] != "all"))
     except ExtractionError as error:
         output = {"error": str(error)}
     print(json.dumps(output))  # ASCII only, so the console encoding does not matter.

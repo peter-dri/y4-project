@@ -17,10 +17,11 @@ MIN_ENGLISH_SHARE = 0.2
 MIN_WORDS_TO_JUDGE_LANGUAGE = 30
 
 
-def extract_in_subprocess(path):
+def extract_in_subprocess(path, prose_only=True):
+    mode = "prose" if prose_only else "all"
     try:
         done = subprocess.run(
-            [sys.executable, "-m", "screening.extraction", path],
+            [sys.executable, "-m", "screening.extraction", path, mode],
             cwd=settings.BASE_DIR,
             env={name: os.environ[name] for name in SAFE_ENVIRONMENT if name in os.environ},
             capture_output=True,
@@ -69,7 +70,11 @@ def screen(submission):
         scorable = TextResult(**values).can_be_scored
         TextResult.objects.update_or_create(
             submission=submission,
-            defaults={**values, **score_fields(values["features"], scorable)},
+            defaults={
+                **values,
+                "comparison_waiting": True,
+                **score_fields(values["features"], scorable),
+            },
         )
 
     return save
