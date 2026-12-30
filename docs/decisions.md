@@ -172,3 +172,23 @@ Frames are reduced to 960 pixels and stored. Faces are found and scored on those
 ## 42. Frame images follow the report's rules
 
 Each image request checks that the person may open that report. Browsers are told not to keep copies, because students share lab computers.
+
+## 43. What a purge keeps
+
+Deleting an account row would break the audit log, so the row stays with its name, email and registration number removed. The record chain is untouched and a purge record explains each missing file. Kept results have no dates or units and are shuffled.
+
+## 44. Confirming a purge
+
+The dry run prints a code made from the number of submissions, the number of accounts and the newest submission. If anything is added in between, the code no longer matches and nothing is deleted.
+
+## 45. The audit log holds numbers, not names
+
+It is permanent, so a name in it could never be removed. An account number identifies someone only while the account does.
+
+## 46. Accessibility check
+
+Sixteen pages, including forms with errors, were scanned with axe-core 4.10.2 against WCAG 2.2 A and AA on 30 December 2026, with no violations. Automatic checks find only some problems, so also try the site with a keyboard and a screen reader.
+
+## 47. Demo data is for development only
+
+Its accounts get random passwords, and the command refuses to run when debug is off. Its submissions join the record chain permanently, like any others, so use a separate database for a real study.

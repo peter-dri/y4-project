@@ -6,7 +6,7 @@ BSc Computer Science project, Department of Computer Science, Tharaka University
 
 ## Status
 
-Milestones 1 to 8 of 9 are complete: project setup, accounts and permissions, assignments and uploads, tamper-evident submission records, text extraction with writing-style features, the evidence report with lecturer decisions and student responses, the tools to train and evaluate a model, course-material comparison, and video screening. **No model has been trained on real data yet**, so reports show no risk score.
+All nine milestones are built: project setup, accounts and permissions, assignments and uploads, tamper-evident submission records, text extraction with writing-style features, the evidence report with lecturer decisions and student responses, the tools to train and evaluate a model, course-material comparison, video screening, and tools to delete study data. **No model has been trained on real data yet**, so reports show no risk score.
 
 ## Run without Docker
 
@@ -56,6 +56,14 @@ You need Python 3.12 and PostgreSQL 18.
    ```
 
 Open <http://localhost:8000>. <http://localhost:8000/healthz/> reports whether the database is reachable.
+
+## Try it with demo data
+
+```powershell
+.venv\Scripts\python manage.py load_demo_data
+```
+
+This creates a made-up unit with two essays, a video, a decision and a student response, and prints a password for each demo account. Everything is labelled as demo data. It works only with `DJANGO_DEBUG=true`. Use a separate database for a real study, because demo submissions stay in the record chain.
 
 ## Run with Docker
 
@@ -140,7 +148,7 @@ Every submission adds a record that includes the file's SHA-256 hash and the has
 
 `export_latest_hash` saves the latest hash to `CHAIN_EXPORT_FILE`. Run it daily with Windows Task Scheduler or cron, and point it at storage the server administrator cannot alter. It refuses to run if the database no longer matches an earlier export.
 
-Uploads are stored in `PRIVATE_FILES_ROOT` (default `var/files`). Back up that folder, the database and `RECORD_KEY` together, and keep the key's backup separate from the data.
+Uploads are stored in `PRIVATE_FILES_ROOT` (default `var/files`). See [docs/backup.md](docs/backup.md) for backing up, restoring and deleting study data.
 
 ## Training and evaluating a model
 
@@ -192,7 +200,9 @@ Edit the `.in` file in `requirements/`, then regenerate the pinned files:
 
 ## Known limitations
 
-- Milestone 9 is not built yet: the security review, the purge command, the accessibility check, demo data, and backup and restore steps.
+- **Not completed from the brief:** no text model has been trained and no accuracy measured, because the datasets and local samples are still being collected. Video scoring is built but off and not evaluated.
+- The Docker setup and GitHub Actions have not been confirmed to work.
+- Remaining security risks, and what to do before real use, are in [docs/security.md](docs/security.md).
 - Course-material comparison finds similar meaning, not copied text, and its model was trained mainly on English. Its results on real course notes have not been measured. Tables, images and scanned pages in course files are not read, and a match gives a passage number, not a page number.
 - The platform sends no notifications. Students and lecturers have to sign in to see new reports, decisions and responses.
 - PDFs store lines, not paragraphs, so paragraphs, cover pages, headers and reference lists are found by estimate and can be wrong. Text in Word tables, text boxes and footnotes is not analysed.
@@ -203,5 +213,5 @@ Edit the `.in` file in `requirements/`, then regenerate the pinned files:
 - The video length limit is checked during screening, not at upload. Password-protected PDFs are accepted at upload and reported when they are screened.
 - File size is checked after the upload arrives. In production, also set a request size limit in the web server.
 - The platform does not send email. Admins pass on password links themselves, and an admin who creates a link could use it, so every link is recorded in the audit log.
-- Behind a reverse proxy, the login limit sees the proxy's address for everyone until client address handling is configured.
+- Behind a reverse proxy, set `DJANGO_TRUST_PROXY` as described in [docs/security.md](docs/security.md), or the login limit sees one address for everyone.
 - Never commit student work, dataset samples, model weights or `.env`. The `.gitignore` covers the expected locations, but check before committing.
