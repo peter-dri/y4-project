@@ -7,6 +7,7 @@ from django.db import connection, transaction
 from django.utils import timezone
 
 from audit.models import AuditEvent, record
+from screening.models import ScreeningJob
 
 from .chain import GENESIS_HASH, pseudonym, record_hash
 from .models import Submission, SubmissionRecord
@@ -62,6 +63,7 @@ def submit(assignment, student, upload, kind, extension):
                     submitted_at=timezone.now(),
                 )
                 append_record(latest, file_sha256)
+                ScreeningJob.objects.create(submission=latest)
                 record(student, AuditEvent.Action.SUBMIT, latest)
     except BaseException:
         default_storage.delete(stored)

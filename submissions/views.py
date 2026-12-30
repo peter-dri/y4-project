@@ -81,7 +81,9 @@ def assignment_detail(request, pk):
 @require_safe
 def submission_detail(request, pk):
     submission = get_object_or_404(
-        Submission.objects.visible_to(request.user).select_related("assignment__unit", "student"),
+        Submission.objects.visible_to(request.user).select_related(
+            "assignment__unit", "student", "job", "text_result"
+        ),
         pk=pk,
     )
     context = {"submission": submission, "record": submission.record}

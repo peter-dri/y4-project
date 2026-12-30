@@ -3,4 +3,6 @@ django-axes
 django-environ
 gunicorn
 psycopg[binary]
+pypdf[crypto]
+python-docx
 whitenoise

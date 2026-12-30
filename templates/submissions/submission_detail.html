@@ -15,6 +15,8 @@
     <tr><th scope="row">Record</th><td>Number {{ record.sequence }}<br><code>{{ record.record_hash }}</code></td></tr>
   </tbody>
 </table>
+{% if submission.status == "failed" %}<p class="notice"><strong>The file could not be screened.</strong> {{ submission.job.error }}</p>
+{% elif "no_text" in submission.text_result.warnings %}<p class="notice"><strong>No readable text found.</strong> This can happen with scanned pages or photos. If you have the original document, submit that instead.</p>{% endif %}
 <p>The file hash is a fingerprint of the exact file received. If the file changes in any way, its hash no longer matches.</p>
 <p><a href="{% url 'submission_file' submission.pk %}">Download the file</a></p>
 {% endblock %}
