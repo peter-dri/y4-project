@@ -6,7 +6,7 @@ BSc Computer Science project, Department of Computer Science, Tharaka University
 
 ## Status
 
-Milestones 1 to 3 of 9 are complete: project setup, accounts and permissions, assignments, uploads and tamper-evident submission records. Files are stored but not screened yet.
+Milestones 1 to 4 of 9 are complete: project setup, accounts and permissions, assignments and uploads, tamper-evident submission records, and text extraction with writing-style features. There is no evidence report or risk score yet.
 
 ## Run without Docker
 
@@ -49,6 +49,12 @@ You need Python 3.12 and PostgreSQL 18.
    .venv\Scripts\python manage.py runserver
    ```
 
+5. In a second terminal, start the worker that screens submissions. Without it they stay at "Waiting for screening".
+
+   ```powershell
+   .venv\Scripts\python manage.py run_worker
+   ```
+
 Open <http://localhost:8000>. <http://localhost:8000/healthz/> reports whether the database is reachable.
 
 ## Run with Docker
@@ -60,7 +66,7 @@ docker compose up --build
 docker compose exec web python manage.py createsuperuser
 ```
 
-Run the second command in another terminal once the site is up.
+Run the second command in another terminal once the site is up. The worker starts by itself.
 
 ## Accounts
 
@@ -116,9 +122,12 @@ Edit `requirements/base.in` or `requirements/dev.in`, then regenerate the pinned
 
 ## Known limitations
 
-- Milestones 4 to 9 are not built yet, so submissions stay at "Waiting for screening".
+- Milestones 5 to 9 are not built yet. Features are calculated and stored, but there is no page that shows them, and videos stay at "Waiting for screening".
+- PDFs store lines, not paragraphs, so paragraphs, cover pages, headers and reference lists are found by estimate and can be wrong. Text in Word tables, text boxes and footnotes is not analysed.
+- Syllable counts, and so the reading level, are estimates. The language check only measures how many common English words appear.
+- On Windows the extraction process has a time limit but no memory limit.
 - Someone with full database access could remove records added since the last export without being detected, or rewrite the chain if they can also alter the outside copy.
-- The video length limit is not checked yet; that comes with video screening. Encrypted PDFs are accepted now and will be reported during text extraction.
+- The video length limit is not checked yet; that comes with video screening. Password-protected PDFs are accepted at upload and reported when they are screened.
 - File size is checked after the upload arrives. In production, also set a request size limit in the web server.
 - The platform does not send email. Admins pass on password links themselves, and an admin who creates a link could use it, so every link is recorded in the audit log.
 - Behind a reverse proxy, the login limit sees the proxy's address for everyone until client address handling is configured.

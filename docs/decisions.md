@@ -65,3 +65,26 @@ Sending the same file twice in a row returns the existing receipt, so a double c
 ## 16. Late work
 
 The brief does not say what happens after the due date. Late work is accepted and marked as late, leaving the decision to the lecturer.
+
+## 17. Extraction runs in a separate process
+
+PDF and Word files come from strangers and can be built to hang a reader. Each file is read in its own process with a time limit, a memory limit on Linux, and none of the platform's secrets in its environment.
+
+## 18. Only prose is analysed
+
+Headings, name lines and short list items without closing punctuation are left out, along with detected cover pages, running headers and reference lists. They are layout, not writing style, and would distort sentence lengths. Training must use the same extraction and `analyse` function as live screening.
+
+## 19. Feature definitions
+
+- Standard deviation is the population form.
+- A feature is left empty, not zero, when the text cannot support it, and a text with an empty feature is not scored.
+- Punctuation inside numbers, times and web addresses is not counted.
+- `VERSION` in `screening/features.py` rises whenever a definition changes, so a model is never used with features it was not trained on.
+
+## 20. Language check without another package
+
+Common function words make up about half of English prose. A text with under 20% is flagged as not English. This is simple to explain and test. It may miss mixed-language work.
+
+## 21. Retry rules
+
+A problem with the file itself fails at once with a message for the student. Any other error is tried three times. A job whose worker disappeared is released after the time limit plus five minutes, and a late result from the old worker is ignored.
