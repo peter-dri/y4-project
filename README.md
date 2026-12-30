@@ -6,7 +6,7 @@ BSc Computer Science project, Department of Computer Science, Tharaka University
 
 ## Status
 
-Milestones 1 to 6 of 9 are complete: project setup, accounts and permissions, assignments and uploads, tamper-evident submission records, text extraction with writing-style features, the evidence report with lecturer decisions and student responses, and the tools to train and evaluate a model. **No model has been trained on real data yet**, so reports show no risk score.
+Milestones 1 to 7 of 9 are complete: project setup, accounts and permissions, assignments and uploads, tamper-evident submission records, text extraction with writing-style features, the evidence report with lecturer decisions and student responses, the tools to train and evaluate a model, and course-material comparison. **No model has been trained on real data yet**, so reports show no risk score.
 
 ## Run without Docker
 
@@ -67,6 +67,26 @@ docker compose exec web python manage.py createsuperuser
 ```
 
 Run the second command in another terminal once the site is up. The worker starts by itself.
+
+## Course-material comparison
+
+Reports can show the parts of a student's work that are closest in meaning to the unit's course materials. This is optional: without it, everything else works and added materials stay at "Waiting to be read".
+
+1. Install the extra packages and download the model once. The packages are large, about 130 MB for PyTorch alone on Windows, and the model is about 90 MB.
+
+   ```powershell
+   .venv\Scripts\python -m pip install -r requirements/matching.txt
+   .venv\Scripts\python manage.py download_matching_model
+   ```
+
+   With Docker the packages are already in the image. Download the model with `docker compose run --rm worker python manage.py download_matching_model`.
+
+2. Restart the worker.
+3. A lecturer opens a unit, chooses **Course materials** and adds PDF or DOCX files, for the whole unit or one assignment. Slides must be saved as PDF first.
+
+Students can read matching passages in their own reports, so do not add marking guides or exam papers. Adding or removing a file updates the reports of work that has no decision yet, and lecturers must open those reports again before deciding.
+
+After the download, the model runs on your own computer and no text is sent anywhere.
 
 ## Accounts
 
@@ -143,21 +163,23 @@ For the usability study, `export_usability_results answers.csv` needs the column
 .venv\Scripts\python -m ruff format --check .
 ```
 
-GitHub Actions runs the same checks and builds the Docker image.
+One test uses the real matching model and is skipped where it is not installed. GitHub Actions runs the same checks without that model, and builds the Docker image.
 
 ## Change a dependency
 
-Edit `requirements/base.in` or `requirements/dev.in`, then regenerate the pinned files:
+Edit the `.in` file in `requirements/`, then regenerate the pinned files:
 
 ```powershell
 .venv\Scripts\python -m pip install uv
 .venv\Scripts\python -m uv pip compile --universal --python-version 3.12 requirements/base.in -o requirements/base.txt
 .venv\Scripts\python -m uv pip compile --universal --python-version 3.12 requirements/dev.in -c requirements/base.txt -o requirements/dev.txt
+.venv\Scripts\python -m uv pip compile --universal --python-version 3.12 --index-strategy unsafe-best-match --emit-index-url requirements/matching.in -o requirements/matching.txt
 ```
 
 ## Known limitations
 
-- Milestones 7 to 9 are not built yet. Reports show no course-material matches, and videos stay at "Waiting for screening", so no decision can be recorded on them.
+- Milestones 8 and 9 are not built yet. Videos stay at "Waiting for screening", so no decision can be recorded on them.
+- Course-material comparison finds similar meaning, not copied text, and its model was trained mainly on English. Its results on real course notes have not been measured. Tables, images and scanned pages in course files are not read, and a match gives a passage number, not a page number.
 - The platform sends no notifications. Students and lecturers have to sign in to see new reports, decisions and responses.
 - PDFs store lines, not paragraphs, so paragraphs, cover pages, headers and reference lists are found by estimate and can be wrong. Text in Word tables, text boxes and footnotes is not analysed.
 - Syllable counts, and so the reading level, are estimates. The language check only measures how many common English words appear.

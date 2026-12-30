@@ -128,3 +128,27 @@ The brief asks for a separate non-native English test but gives the manifest onl
 ## 31. A person activates a model
 
 Training and evaluation never change what students and lecturers see. Models trained on a dataset whose name starts with "synthetic" cannot be activated by command. Work that already has a decision is never scored again, and rescored work must be opened again before a decision.
+
+## 32. Course matching is a separate, optional install
+
+PyTorch and the model are large and only the worker needs them, so they have their own requirements file. Without them materials wait and the rest of the platform works. The file uses PyTorch's CPU builds, because the default Linux build adds gigabytes of graphics-card packages.
+
+## 33. One fixed embedding model
+
+The code names one published revision of `all-MiniLM-L6-v2` (Apache 2.0) and the SHA-256 of its weights. The worker refuses other weights and never contacts the model's website. Each passage stores the model's name, and passages from another model are never compared. Changing the model therefore means preparing all materials again.
+
+## 34. How passages are made
+
+Whole sentences are packed together up to 126 tokens, because the model was trained on passages of up to 128 including two it adds. Fragments under eight words are left out: a heading resembles anything on the same topic. Course files keep their short lines, because slides consist mostly of them.
+
+## 35. What a report shows
+
+For each passage of the student's work the closest course passage is found, and the five strongest pairs are shown with their cosine similarity. There is no "high" or "low" label or cut-off, because none has been tested on real work here. The comparison never affects the risk score.
+
+## 36. When a comparison changes
+
+Adding or removing material compares undecided work again, and the lecturer must open the changed report before deciding. Reports with a decision keep the matches that were there. Removed material is therefore hidden, not deleted.
+
+## 37. Course materials may be read by students
+
+A student's report quotes the matching passages, so the upload page warns lecturers not to add private documents. Students cannot list or download the files.
