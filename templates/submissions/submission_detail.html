@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Submission receipt{% endblock %}
+{% block content %}
+<p><a href="{% url 'assignment_detail' submission.assignment_id %}">{{ submission.assignment }}</a></p>
+<h1>Submission receipt</h1>
+<table>
+  <tbody>
+    <tr><th scope="row">Student</th><td>{{ submission.student }}</td></tr>
+    <tr><th scope="row">Unit</th><td>{{ submission.assignment.unit }}</td></tr>
+    <tr><th scope="row">File</th><td>{{ submission.original_filename }} ({{ submission.size|filesizeformat }})</td></tr>
+    <tr><th scope="row">Version</th><td>{{ submission.version }}</td></tr>
+    <tr><th scope="row">Submitted</th><td>{{ submission.submitted_at|date:"j F Y, H:i:s T" }}{% if submission.is_late %} (late){% endif %}</td></tr>
+    <tr><th scope="row">Status</th><td>{{ submission.get_status_display }}</td></tr>
+    <tr><th scope="row">File hash (SHA-256)</th><td><code>{{ record.file_sha256 }}</code></td></tr>
+    <tr><th scope="row">Record</th><td>Number {{ record.sequence }}<br><code>{{ record.record_hash }}</code></td></tr>
+  </tbody>
+</table>
+<p>The file hash is a fingerprint of the exact file received. If the file changes in any way, its hash no longer matches.</p>
+<p><a href="{% url 'submission_file' submission.pk %}">Download the file</a></p>
+{% endblock %}

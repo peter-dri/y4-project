@@ -2,6 +2,11 @@
 {% block title %}{{ unit }}{% endblock %}
 {% block content %}
 <h1>{{ unit }}</h1>
+<h2>Assignments</h2>
+<ul>
+  {% for assignment in assignments %}<li><a href="{% url 'assignment_detail' assignment.pk %}">{{ assignment }}</a>, due {{ assignment.due_at|date:"j F Y, H:i" }}</li>{% empty %}<li>None yet</li>{% endfor %}
+</ul>
+{% if user.role == "lecturer" %}<p><a href="{% url 'assignment_create' unit.pk %}">Add an assignment</a></p>{% endif %}
 <h2>Lecturers</h2>
 <ul>
   {% for lecturer in lecturers %}<li>{{ lecturer.name }}</li>{% empty %}<li>None assigned yet</li>{% endfor %}

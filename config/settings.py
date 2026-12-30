@@ -18,6 +18,11 @@ SECRET_KEY = env.str("DJANGO_SECRET_KEY", default="")
 if not SECRET_KEY or SECRET_KEY == "change-me":
     raise ImproperlyConfigured("Set DJANGO_SECRET_KEY to a random value. See .env.example.")
 
+# Turns student IDs into pseudonyms in the submission records. Changing it breaks verification.
+RECORD_KEY = env.str("RECORD_KEY", default="")
+if not RECORD_KEY or RECORD_KEY == "change-me":
+    raise ImproperlyConfigured("Set RECORD_KEY to a random value. See .env.example.")
+
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=[])
 CSRF_TRUSTED_ORIGINS = env.list("DJANGO_CSRF_TRUSTED_ORIGINS", default=[])
 
@@ -32,6 +37,7 @@ INSTALLED_APPS = [
     "accounts",
     "audit",
     "core",
+    "submissions",
     "units",
 ]
 
@@ -115,6 +121,15 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
 }
+
+# Student work. No URL serves this folder: every download goes through a permission check.
+MEDIA_ROOT = env.path("PRIVATE_FILES_ROOT", default=str(BASE_DIR / "var" / "files"))()
+FILE_UPLOAD_PERMISSIONS = 0o600
+MAX_TEXT_BYTES = env.int("MAX_TEXT_MB", default=20) * 1024 * 1024
+MAX_VIDEO_BYTES = env.int("MAX_VIDEO_MB", default=100) * 1024 * 1024
+CHAIN_EXPORT_FILE = env.str(
+    "CHAIN_EXPORT_FILE", default=str(BASE_DIR / "var" / "chain" / "latest_hash.jsonl")
+)
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

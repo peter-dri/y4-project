@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ assignment }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'unit_detail' assignment.unit_id %}">{{ assignment.unit }}</a></p>
+<h1>{{ assignment }}</h1>
+<p>Due {{ assignment.due_at|date:"j F Y, H:i" }}{% if assignment.is_past_due %} (past due){% endif %}.
+Accepts {% if assignment.accepts_text %}PDF and DOCX{% endif %}{% if assignment.accepts_text and assignment.accepts_video %}, {% endif %}{% if assignment.accepts_video %}MP4, MOV and WebM{% endif %}.</p>
+{{ assignment.instructions|linebreaks }}
+{% if user.role == "student" %}
+<h2>{% if submissions %}Submit a new version{% else %}Submit your work{% endif %}</h2>
+{% if assignment.is_past_due %}<p class="notice">The due date has passed. You can still submit, but your work will be marked as late.</p>{% endif %}
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button>Submit</button>
+</form>
+<h2>Your submissions</h2>
+{% elif user.role == "lecturer" %}
+<p><a href="{% url 'assignment_edit' assignment.pk %}">Edit this assignment</a></p>
+<h2>Submissions</h2>
+{% endif %}
+{% if user.role != "admin" %}
+{% if submissions %}
+<table>
+  <thead><tr>{% if user.role == "lecturer" %}<th scope="col">Student</th>{% endif %}<th scope="col">Version</th><th scope="col">Submitted</th><th scope="col">Status</th></tr></thead>
+  <tbody>
+    {% for item in submissions %}<tr>
+      {% if user.role == "lecturer" %}<td>{{ item.student }}</td>{% endif %}
+      <td><a href="{% url 'submission_detail' item.pk %}">Version {{ item.version }}</a></td>
+      <td>{{ item.submitted_at|date:"j M Y, H:i" }}{% if item.is_late %} (late){% endif %}</td>
+      <td>{{ item.get_status_display }}</td>
+    </tr>{% endfor %}
+  </tbody>
+</table>
+{% else %}<p>Nothing has been submitted yet.</p>{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Check submission records{% endblock %}
+{% block content %}
+<h1>Check submission records</h1>
+<p>This recalculates the hash of every stored file and record. The records are tamper-evident: changes can be detected, not prevented.</p>
+<form method="post">{% csrf_token %}<button>Run the check</button></form>
+{% if report %}
+<div class="notice" role="status">
+  <p><strong>{% if report.ok %}No problems found.{% else %}Problems found: {{ report.problems|length }}.{% endif %}</strong>
+  Records checked: {{ report.records }}. Files removed on purpose: {{ report.purged }}.</p>
+  {% if report.problems %}<ul>{% for problem in report.problems %}<li>{{ problem }}</li>{% endfor %}</ul>{% endif %}
+  {% for warning in report.warnings %}<p>{{ warning }}</p>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

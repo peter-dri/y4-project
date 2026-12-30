@@ -4,6 +4,7 @@ from django.urls import path
 
 from accounts import views as account_views
 from core import views as core_views
+from submissions import views as submission_views
 from units import views as unit_views
 
 urlpatterns = [
@@ -19,6 +20,16 @@ urlpatterns = [
     ),
     path("dashboard/", unit_views.dashboard, name="dashboard"),
     path("units/<int:pk>/", unit_views.unit_detail, name="unit_detail"),
+    path(
+        "units/<int:unit_pk>/assignments/add/",
+        submission_views.assignment_create,
+        name="assignment_create",
+    ),
+    path("assignments/<int:pk>/", submission_views.assignment_detail, name="assignment_detail"),
+    path("assignments/<int:pk>/edit/", submission_views.assignment_edit, name="assignment_edit"),
+    path("submissions/<int:pk>/", submission_views.submission_detail, name="submission_detail"),
+    path("submissions/<int:pk>/file/", submission_views.submission_file, name="submission_file"),
+    path("records/check/", submission_views.verify, name="verify_records"),
     path("admin/login/", account_views.admin_login),
     path("admin/", admin.site.urls),
 ]

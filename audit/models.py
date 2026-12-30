@@ -1,20 +1,10 @@
 from django.conf import settings
 from django.db import models
 
-
-class AppendOnlyError(Exception):
-    pass
+from core.append_only import AppendOnlyModel
 
 
-class AuditQuerySet(models.QuerySet):
-    def update(self, **kwargs):
-        raise AppendOnlyError("Audit events cannot be changed.")
-
-    def delete(self):
-        raise AppendOnlyError("Audit events cannot be deleted.")
-
-
-class AuditEvent(models.Model):
+class AuditEvent(AppendOnlyModel):
     """Who did what, and when. Never store submission text or password links here."""
 
     class Action(models.TextChoices):
@@ -25,6 +15,11 @@ class AuditEvent(models.Model):
         ADMIN_ADD = "admin_add", "Added a record"
         ADMIN_CHANGE = "admin_change", "Changed a record"
         ADMIN_DELETE = "admin_delete", "Deleted a record"
+        ASSIGNMENT_ADD = "assignment_add", "Added an assignment"
+        ASSIGNMENT_CHANGE = "assignment_change", "Changed an assignment"
+        SUBMIT = "submit", "Submitted work"
+        DOWNLOAD = "download", "Downloaded a submission"
+        VERIFY = "verify", "Checked submission records"
 
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
     action = models.CharField(max_length=30, choices=Action)
@@ -33,21 +28,11 @@ class AuditEvent(models.Model):
     detail = models.JSONField(default=dict, blank=True)
     time = models.DateTimeField(auto_now_add=True, db_index=True)
 
-    objects = AuditQuerySet.as_manager()
-
     class Meta:
         ordering = ["-time", "-pk"]
 
     def __str__(self):
         return f"{self.get_action_display()} at {self.time:%Y-%m-%d %H:%M}"
-
-    def save(self, *args, **kwargs):
-        if not self._state.adding:
-            raise AppendOnlyError("Audit events cannot be changed.")
-        super().save(*args, **kwargs)
-
-    def delete(self, *args, **kwargs):
-        raise AppendOnlyError("Audit events cannot be deleted.")
 
 
 def record(actor, action, obj=None, **detail):

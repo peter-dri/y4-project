@@ -13,7 +13,8 @@
     <nav aria-label="Account">
       {% if user.is_authenticated %}
       <span>{{ user.name }} ({{ user.get_role_display }})</span>
-      {% if user.is_staff %}<a href="{% url 'admin:index' %}">Manage</a>{% endif %}
+      {% if user.is_staff %}<a href="{% url 'admin:index' %}">Manage</a>
+      <a href="{% url 'verify_records' %}">Check records</a>{% endif %}
       <a href="{% url 'password_change' %}">Change password</a>
       <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Sign out</button></form>
       {% else %}
