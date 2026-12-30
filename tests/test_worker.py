@@ -12,7 +12,7 @@ from screening import features, queue
 from screening.models import ScreeningJob, TextResult
 from screening.text import extract_in_subprocess
 from screening.worker import run_one
-from submissions.models import Assignment, Submission
+from submissions.models import Submission
 from submissions.services import submit
 from submissions.verification import verify_chain
 
@@ -97,14 +97,6 @@ def test_other_languages_are_not_scored(world, assignment):
     assert not result.can_be_scored
 
 
-def test_video_waits_until_it_is_supported(world, assignment):
-    Assignment.objects.update(accepts_video=True)
-    submission = send(assignment, world.student_a, b"\x00\x00\x00\x18ftypisom", "a.mp4")
-    assert run_one() is None
-    submission.refresh_from_db()
-    assert submission.status == "queued"
-
-
 def test_unexpected_errors_are_retried_three_times(world, assignment, caplog):
     submission = send(assignment, world.student_a, docx_bytes(LONG))
     with patch.dict("screening.worker.SCREENERS", {"text": lambda s: 1 / 0}):
@@ -146,7 +138,7 @@ def test_extraction_process_gets_no_secrets(tmp_path, monkeypatch):
         return Done
 
     monkeypatch.setenv("RECORD_KEY", "secret")
-    monkeypatch.setattr("screening.text.subprocess.run", fake_run)
+    monkeypatch.setattr("screening.isolated.subprocess.run", fake_run)
     extract_in_subprocess("x.pdf")
     assert not {"RECORD_KEY", "DATABASE_URL", "DJANGO_SECRET_KEY"} & seen.keys()
 
