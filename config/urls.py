@@ -35,6 +35,7 @@ urlpatterns = [
     path("submissions/<int:pk>/", submission_views.submission_detail, name="submission_detail"),
     path("submissions/<int:pk>/file/", submission_views.submission_file, name="submission_file"),
     path("submissions/<int:pk>/report/", review_views.report, name="report"),
+    path("submissions/<int:pk>/frames/<int:number>/", review_views.frame, name="frame"),
     path("submissions/<int:pk>/decision/", review_views.decide, name="decide"),
     path("submissions/<int:pk>/reopen/", review_views.reopen, name="reopen"),
     path("submissions/<int:pk>/response/", review_views.respond, name="respond"),

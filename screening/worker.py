@@ -2,13 +2,12 @@ import logging
 
 from submissions.models import Submission
 
-from . import queue, text
+from . import queue, text, video
 from .extraction import ExtractionError
 
 logger = logging.getLogger(__name__)
 
-# Video joins this list in milestone 8. Until then its jobs simply wait.
-SCREENERS = {Submission.Kind.TEXT: text.screen}
+SCREENERS = {Submission.Kind.TEXT: text.screen, Submission.Kind.VIDEO: video.screen}
 
 
 def run_one():

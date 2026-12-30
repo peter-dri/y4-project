@@ -38,6 +38,10 @@ gunicorn==27.0.1
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.in
+h5py==3.16.0
+    # via
+    #   -c requirements/base.txt
+    #   -r requirements/base.in
 iniconfig==2.3.1
     # via pytest
 joblib==1.6.0
@@ -55,8 +59,14 @@ narwhals==2.31.0
 numpy==2.6.0
     # via
     #   -c requirements/base.txt
+    #   h5py
+    #   opencv-python-headless
     #   scikit-learn
     #   scipy
+opencv-python-headless==5.1.0.95
+    # via
+    #   -c requirements/base.txt
+    #   -r requirements/base.in
 packaging==26.4
     # via pytest
 pluggy==1.7.0

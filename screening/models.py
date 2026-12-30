@@ -111,6 +111,85 @@ class ModelVersion(models.Model):
         return json.loads(self.artifact)
 
 
+class VideoResult(models.Model):
+    class Mode(models.TextChoices):
+        MANUAL = "manual", "Manual review"
+        MODEL = "model", "Scored by a model"
+
+    submission = models.OneToOneField(
+        Submission, on_delete=models.CASCADE, related_name="video_result"
+    )
+    mode = models.CharField(max_length=10, choices=Mode)
+    seconds = models.FloatField()
+    frames_sampled = models.PositiveIntegerField()
+    # Empty when no face detector was installed, which is not the same as finding none.
+    frames_with_faces = models.PositiveIntegerField(null=True, blank=True)
+    frames_scored = models.PositiveIntegerField(null=True, blank=True)
+    frames_flagged = models.PositiveIntegerField(null=True, blank=True)
+    threshold = models.FloatField(null=True, blank=True)
+    model_version = models.ForeignKey(
+        ModelVersion, null=True, blank=True, on_delete=models.PROTECT, related_name="video_results"
+    )
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                name="video_counts_have_model",
+                condition=models.Q(
+                    mode="manual", model_version=None, frames_scored=None, frames_flagged=None
+                )
+                | models.Q(
+                    mode="model",
+                    threshold__isnull=False,
+                    model_version__isnull=False,
+                    frames_scored__isnull=False,
+                    frames_flagged__lte=models.F("frames_scored"),
+                ),
+            )
+        ]
+
+    def __str__(self):
+        return f"Video result for submission {self.submission_id}"
+
+
+class VideoFrame(models.Model):
+    result = models.ForeignKey(VideoResult, on_delete=models.CASCADE, related_name="frames")
+    number = models.PositiveIntegerField()
+    seconds = models.FloatField()
+    image = models.FileField(max_length=200)
+    width = models.PositiveIntegerField()
+    height = models.PositiveIntegerField()
+    # Each face has a box and landmarks as shares of the image, and a score if it was scored.
+    faces = models.JSONField(default=list, blank=True)
+    score = models.FloatField(null=True, blank=True)  # The highest of its faces.
+
+    class Meta:
+        ordering = ["number"]
+        constraints = [
+            models.UniqueConstraint(fields=["result", "number"], name="unique_frame_number")
+        ]
+
+    def __str__(self):
+        return f"Frame {self.number}"
+
+    @property
+    def time_label(self):
+        return f"{int(self.seconds) // 60}:{int(self.seconds) % 60:02d}"
+
+    @property
+    def outlines(self):
+        """Face boxes in pixels, for drawing over the image."""
+        return [
+            {
+                "x": round(x * self.width),
+                "y": round(y * self.height),
+                "width": round(w * self.width),
+                "height": round(h * self.height),
+            }
+            for x, y, w, h in (face["box"] for face in self.faces)
+        ]
+
+
 class TestSetUse(models.Model):
     """Every use of a test set. Reusing one makes later results look better than they are."""
 

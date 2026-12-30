@@ -1,11 +1,13 @@
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST, require_safe
 
 from audit.models import AuditEvent, record
 from screening.features import FEATURES
+from screening.models import VideoFrame
 from screening.scoring import TITLES, is_flagged, show_rate
 from submissions.models import Submission
 from submissions.verification import check_submission
@@ -17,7 +19,11 @@ from .models import Reopening
 
 def get_submission(request, pk, role=None):
     queryset = Submission.objects.visible_to(request.user).select_related(
-        "assignment__unit", "student", "job", "text_result__model_version"
+        "assignment__unit",
+        "student",
+        "job",
+        "text_result__model_version",
+        "video_result__model_version",
     )
     submission = get_object_or_404(queryset, pk=pk)
     if role and request.user.role != role:
@@ -83,6 +89,29 @@ def course_matches(result):
     return matches.defer("chunk__embedding", "chunk__material__extracted_text")
 
 
+PREVIEW_FRAMES = 12
+
+
+def describe_video(result):
+    """The frames to show and, if a model was used, what it counted."""
+    if result is None:
+        return None
+    frames = list(result.frames.all())
+    context = {"result": result, "frames": frames, "scored": False}
+    if result.mode == result.Mode.MODEL:
+        for frame in frames:
+            frame.flagged = frame.score is not None and frame.score >= result.threshold
+        context |= {"scored": True, "version": result.model_version}
+        if result.frames_scored:
+            context["share"] = 100 * result.frames_flagged / result.frames_scored
+    step = max(len(frames) / PREVIEW_FRAMES, 1)
+    preview = [frames[int(i * step)] for i in range(min(len(frames), PREVIEW_FRAMES))]
+    if context["scored"] and result.frames_flagged:
+        flagged = sorted((f for f in frames if f.flagged), key=lambda f: -f.score)
+        preview = sorted(flagged[:PREVIEW_FRAMES], key=lambda f: f.number)
+    return context | {"preview": preview}
+
+
 def render_report(request, submission, review_form=None, response_form=None, status=200):
     user = request.user
     result = getattr(submission, "text_result", None)
@@ -98,6 +127,7 @@ def render_report(request, submission, review_form=None, response_form=None, sta
         "result": result,
         "score": score,
         "features": feature_rows(result, score),
+        "video": describe_video(getattr(submission, "video_result", None)),
         "matches": course_matches(result),
         "reviews": submission.reviews.select_related("lecturer"),
         "responses": submission.responses.all(),
@@ -120,6 +150,22 @@ def report(request, pk):
     # Recorded after rendering, so a page that failed to load does not count as read.
     if request.method == "GET":
         record(request.user, AuditEvent.Action.REPORT_VIEW, submission)
+    return response
+
+
+@require_safe
+def frame(request, pk, number):
+    """One still from a video. The rules are exactly those of the report it belongs to."""
+    submission = get_submission(request, pk)
+    if not rules.can_open_report(request.user, submission):
+        raise PermissionDenied
+    row = get_object_or_404(VideoFrame, result__submission=submission, number=number)
+    try:
+        file = row.image.open("rb")
+    except (FileNotFoundError, ValueError):
+        raise Http404 from None
+    response = FileResponse(file, content_type="image/jpeg")
+    response["Cache-Control"] = "private, no-store"  # Students often share lab computers.
     return response
 
 

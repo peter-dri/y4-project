@@ -139,6 +139,13 @@ EMBEDDING_MODEL_DIR = env.str(
     "EMBEDDING_MODEL_DIR", default=str(BASE_DIR / "models" / "all-MiniLM-L6-v2")
 )
 SCREENING_TIMEOUT_SECONDS = env.int("SCREENING_TIMEOUT_SECONDS", default=60)
+MAX_VIDEO_SECONDS = env.int("MAX_VIDEO_SECONDS", default=300)
+VIDEO_MAX_FRAMES = env.int("VIDEO_MAX_FRAMES", default=120)
+VIDEO_TIMEOUT_SECONDS = env.int("VIDEO_TIMEOUT_SECONDS", default=300)
+# Without this file, video frames are shown but no faces are marked.
+FACE_DETECTOR_FILE = env.str(
+    "FACE_DETECTOR_FILE", default=str(BASE_DIR / "models" / "face_detection_yunet_2023mar.onnx")
+)
 CHAIN_EXPORT_FILE = env.str(
     "CHAIN_EXPORT_FILE", default=str(BASE_DIR / "var" / "chain" / "latest_hash.jsonl")
 )

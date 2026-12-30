@@ -1,0 +1,9 @@
+<ul class="frames">
+  {% for frame in frames %}<li>
+    <a href="{% url 'frame' submission.pk frame.number %}">
+      <span class="picture"><img src="{% url 'frame' submission.pk frame.number %}" width="{{ frame.width }}" height="{{ frame.height }}" loading="lazy" alt="Frame at {{ frame.time_label }}">
+      <svg viewBox="0 0 {{ frame.width }} {{ frame.height }}" aria-hidden="true">{% for box in frame.outlines %}<rect x="{{ box.x }}" y="{{ box.y }}" width="{{ box.width }}" height="{{ box.height }}"/>{% endfor %}</svg></span>
+      {{ frame.time_label }}{% if video.scored %}{% if frame.score is None %}, not scored{% else %}, score {{ frame.score|floatformat:2 }}{% if frame.flagged %} (flagged){% endif %}{% endif %}{% elif video.result.frames_with_faces is not None %}, {{ frame.faces|length }} face{{ frame.faces|length|pluralize }}{% endif %}
+    </a>
+  </li>{% endfor %}
+</ul>

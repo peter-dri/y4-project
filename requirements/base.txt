@@ -20,6 +20,8 @@ django-environ==0.14.0
     # via -r requirements/base.in
 gunicorn==27.0.1
     # via -r requirements/base.in
+h5py==3.16.0
+    # via -r requirements/base.in
 joblib==1.6.0
     # via scikit-learn
 lxml==6.2.1
@@ -28,8 +30,12 @@ narwhals==2.31.0
     # via scikit-learn
 numpy==2.6.0
     # via
+    #   h5py
+    #   opencv-python-headless
     #   scikit-learn
     #   scipy
+opencv-python-headless==5.1.0.95
+    # via -r requirements/base.in
 psycopg==3.3.11
     # via -r requirements/base.in
 psycopg-binary==3.3.11 ; implementation_name != 'pypy'

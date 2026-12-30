@@ -2,6 +2,8 @@ django~=5.2.0
 django-axes
 django-environ
 gunicorn
+h5py
+opencv-python-headless
 psycopg[binary]
 pypdf[crypto]
 python-docx

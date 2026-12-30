@@ -1,41 +1,24 @@
 """Screen one written submission: extract the text, then calculate its features."""
 
-import json
-import os
-import subprocess
-import sys
-
 from django.conf import settings
 
 from . import features
 from .activation import score_fields
-from .extraction import ExtractionError
+from .isolated import run_isolated
 from .models import TextResult
 
-SAFE_ENVIRONMENT = ("SYSTEMROOT", "PATH", "TEMP", "TMP", "LANG")
 MIN_ENGLISH_SHARE = 0.2
 MIN_WORDS_TO_JUDGE_LANGUAGE = 30
 
 
 def extract_in_subprocess(path, prose_only=True):
-    mode = "prose" if prose_only else "all"
-    try:
-        done = subprocess.run(
-            [sys.executable, "-m", "screening.extraction", path, mode],
-            cwd=settings.BASE_DIR,
-            env={name: os.environ[name] for name in SAFE_ENVIRONMENT if name in os.environ},
-            capture_output=True,
-            timeout=settings.SCREENING_TIMEOUT_SECONDS,
-        )
-    except subprocess.TimeoutExpired:
-        raise ExtractionError("This document took too long to read.") from None
-    if done.returncode:
-        # Leave out the process output, which could contain student text.
-        raise RuntimeError(f"Text extraction stopped with code {done.returncode}")
-    output = json.loads(done.stdout)
-    if "error" in output:
-        raise ExtractionError(output["error"])
-    return output
+    return run_isolated(
+        "screening.extraction",
+        path,
+        "prose" if prose_only else "all",
+        timeout=settings.SCREENING_TIMEOUT_SECONDS,
+        too_slow="This document took too long to read.",
+    )
 
 
 def analyse(text):

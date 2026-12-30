@@ -80,18 +80,35 @@
 {% else %}
 <section aria-labelledby="video">
 <h2 id="video">Video findings</h2>
-<p>Automatic video screening is not enabled.</p>
+{% if video %}
+{% if video.scored %}
+{% if video.result.frames_scored %}<p><strong>{{ video.result.frames_flagged }} of {{ video.result.frames_scored }}</strong> scored frames were flagged ({{ video.share|floatformat:0 }}%). A frame is flagged when the model gives any face in it a score of {{ video.result.threshold|floatformat:2 }} or more. Model version: {{ video.version }}.</p>
+{% else %}<p>No frame could be scored, because no face was large enough. Model version: {{ video.version }}.</p>{% endif %}
+<p class="notice"><strong>This is not the probability that the video was manipulated.</strong> The model dates from 2018, has not been tested on students' videos, and often misses newer kinds of manipulation. It can also flag genuine faces.</p>
+{% else %}<p>Automatic video screening is not enabled. No manipulation score was calculated, so please inspect the frames and the video yourself.</p>{% endif %}
+<p>{{ video.result.frames_sampled }} frame{{ video.result.frames_sampled|pluralize }} taken from {{ video.result.seconds|floatformat:0 }} seconds of video.
+{% if video.result.frames_with_faces is None %}Faces were not searched for, because the face detector is not installed.{% elif video.result.frames_with_faces == 0 %}No faces were found. This is common in screen recordings and says nothing about the student.{% else %}Faces were found in {{ video.result.frames_with_faces }} of them and are outlined.{% endif %} The sound was not analysed.</p>
+<h3>{% if video.scored and video.result.frames_flagged %}Flagged frames with the highest scores{% else %}Example frames{% endif %}</h3>
+{% include "reviews/frames.html" with frames=video.preview %}
+{% if video.frames|length > video.preview|length %}<details><summary>Show all {{ video.frames|length }} frames</summary>{% include "reviews/frames.html" with frames=video.frames %}</details>{% endif %}
+{% elif submission.status == "failed" %}<p>The video could not be screened. {{ submission.job.error }}</p>
+{% else %}<p>Automatic video screening is not enabled.</p>{% endif %}
 </section>
 {% endif %}
 
 <section aria-labelledby="limits">
 <h2 id="limits">Known limits</h2>
-<ul>
+{% if submission.kind == "video" %}<ul>
+  <li>Genuine video can look odd because of compression, poor light, movement or a video-call background.</li>
+  <li>Manipulated video can look perfectly normal, so finding nothing does not prove that a video is genuine.</li>
+  <li>Only some frames are shown, and the sound is not checked. Watch the whole video before deciding.</li>
+  <li>The face detector can miss faces, especially when they are small, turned away or badly lit, and can mark things that are not faces.</li>
+</ul>{% else %}<ul>
   <li>Results can be wrong for paraphrased or heavily edited text.</li>
   <li>Writing by people whose first language is not English can look unusual to tools like this one.</li>
   <li>Results are less reliable for topics and kinds of writing that differ from the samples a model learned from.</li>
   <li>Text is extracted automatically and may miss parts of the document or include parts that are not the student's writing.</li>
-</ul>
+</ul>{% endif %}
 </section>
 
 <section aria-labelledby="accuracy">
@@ -102,6 +119,7 @@
 <h3>{{ item.title }}</h3>
 <ul><li>False-positive rate: {{ item.false_positives }}</li><li>False-negative rate: {{ item.false_negatives }}</li></ul>
 {% endfor %}
+{% elif submission.kind == "video" and not video.scored %}<p>No automatic screening was used, so there is no accuracy to report.</p>
 {% else %}<p>Not yet evaluated.</p>{% endif %}
 </section>
 

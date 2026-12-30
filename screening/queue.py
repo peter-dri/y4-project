@@ -76,7 +76,8 @@ def retry_or_give_up(job):
 
 def recover_abandoned():
     """Release jobs whose worker stopped in the middle, such as after a power cut."""
-    cutoff = timezone.now() - timedelta(seconds=settings.SCREENING_TIMEOUT_SECONDS + 300)
+    longest = max(settings.SCREENING_TIMEOUT_SECONDS, settings.VIDEO_TIMEOUT_SECONDS)
+    cutoff = timezone.now() - timedelta(seconds=longest + 300)
     stuck = ScreeningJob.objects.filter(status=Status.PROCESSING, started_at__lt=cutoff)
     for job in stuck:
         retry_or_give_up(job)
