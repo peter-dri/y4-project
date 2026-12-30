@@ -152,3 +152,23 @@ Adding or removing material compares undecided work again, and the lecturer must
 ## 37. Course materials may be read by students
 
 A student's report quotes the matching passages, so the upload page warns lecturers not to add private documents. Students cannot list or download the files.
+
+## 38. Automatic video scoring exists but is off
+
+The published weights passed the brief's three checks, so both modes were built. Published tests put the model close to guessing on newer deepfakes, so a person must switch it on. Findings are in [video-model.md](video-model.md).
+
+## 39. Every video frame is stepped through
+
+Phones record at varying speeds and browser recordings often do not state their length. Reading from start to end is slower than jumping, but gives correct times and applies the length limit to the real content. The limit is therefore checked by the worker, not at upload.
+
+## 40. Videos are read like other untrusted files
+
+They are opened in a separate process with a time limit and no secrets. Only MP4, MOV and WebM content is accepted, and the reader may open only the file it was given, so a disguised playlist cannot reach other files or websites.
+
+## 41. Lecturers see exactly what was scored
+
+Frames are reduced to 960 pixels and stored. Faces are found and scored on those stored frames. Faces under 64 pixels are not scored. The count is of frames, using the highest-scoring face in each.
+
+## 42. Frame images follow the report's rules
+
+Each image request checks that the person may open that report. Browsers are told not to keep copies, because students share lab computers.

@@ -6,7 +6,7 @@ BSc Computer Science project, Department of Computer Science, Tharaka University
 
 ## Status
 
-Milestones 1 to 7 of 9 are complete: project setup, accounts and permissions, assignments and uploads, tamper-evident submission records, text extraction with writing-style features, the evidence report with lecturer decisions and student responses, the tools to train and evaluate a model, and course-material comparison. **No model has been trained on real data yet**, so reports show no risk score.
+Milestones 1 to 8 of 9 are complete: project setup, accounts and permissions, assignments and uploads, tamper-evident submission records, text extraction with writing-style features, the evidence report with lecturer decisions and student responses, the tools to train and evaluate a model, course-material comparison, and video screening. **No model has been trained on real data yet**, so reports show no risk score.
 
 ## Run without Docker
 
@@ -87,6 +87,20 @@ Reports can show the parts of a student's work that are closest in meaning to th
 Students can read matching passages in their own reports, so do not add marking guides or exam papers. Adding or removing a file updates the reports of work that has no decision yet, and lecturers must open those reports again before deciding.
 
 After the download, the model runs on your own computer and no text is sent anywhere.
+
+## Video screening
+
+For a video, the report shows up to 120 still frames, with faces outlined, for the lecturer to inspect. Download the face detector once (under 1 MB). Without it, frames are shown but no faces are marked.
+
+```powershell
+.venv\Scripts\python manage.py download_face_detector
+```
+
+With Docker, put `docker compose run --rm worker python` in place of `.venv\Scripts\python`.
+
+**Automatic scoring is off by default.** `manage.py video_scoring on` downloads a published 2018 model and scores new videos with it; `off` and `status` do what they say. Read [docs/video-model.md](docs/video-model.md) first: the model has not been evaluated here and does poorly on newer manipulated videos.
+
+Videos may be up to 100 MB, 5 minutes and 4K. Change the first two with `MAX_VIDEO_MB` and `MAX_VIDEO_SECONDS`.
 
 ## Accounts
 
@@ -178,14 +192,15 @@ Edit the `.in` file in `requirements/`, then regenerate the pinned files:
 
 ## Known limitations
 
-- Milestones 8 and 9 are not built yet. Videos stay at "Waiting for screening", so no decision can be recorded on them.
+- Milestone 9 is not built yet: the security review, the purge command, the accessibility check, demo data, and backup and restore steps.
 - Course-material comparison finds similar meaning, not copied text, and its model was trained mainly on English. Its results on real course notes have not been measured. Tables, images and scanned pages in course files are not read, and a match gives a passage number, not a page number.
 - The platform sends no notifications. Students and lecturers have to sign in to see new reports, decisions and responses.
 - PDFs store lines, not paragraphs, so paragraphs, cover pages, headers and reference lists are found by estimate and can be wrong. Text in Word tables, text boxes and footnotes is not analysed.
 - Syllable counts, and so the reading level, are estimates. The language check only measures how many common English words appear.
 - On Windows the extraction process has a time limit but no memory limit.
 - Someone with full database access could remove records added since the last export without being detected, or rewrite the chain if they can also alter the outside copy.
-- The video length limit is not checked yet; that comes with video screening. Password-protected PDFs are accepted at upload and reported when they are screened.
+- Video screening looks at still frames only. It ignores sound and movement between frames, and may miss small, turned or badly lit faces. Each video can add about 10 MB of frames.
+- The video length limit is checked during screening, not at upload. Password-protected PDFs are accepted at upload and reported when they are screened.
 - File size is checked after the upload arrives. In production, also set a request size limit in the web server.
 - The platform does not send email. Admins pass on password links themselves, and an admin who creates a link could use it, so every link is recorded in the audit log.
 - Behind a reverse proxy, the login limit sees the proxy's address for everyone until client address handling is configured.
