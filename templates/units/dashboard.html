@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Your units{% endblock %}
+{% block title %}{% if user.role == "admin" %}All units{% else %}Your units{% endif %}{% endblock %}
 {% block content %}
 <h1>{% if user.role == "admin" %}All units{% else %}Your units{% endif %}</h1>
 {% if units %}

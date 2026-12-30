@@ -23,15 +23,15 @@ Accepts {% if assignment.accepts_text %}PDF and DOCX{% endif %}{% if assignment.
 {% endif %}
 {% if user.role != "admin" %}
 {% if submissions %}
-<table>
-  <thead><tr>{% if user.role == "lecturer" %}<th scope="col">Student</th>{% endif %}<th scope="col">Version</th><th scope="col">Submitted</th><th scope="col">Status</th><th scope="col">Evidence report</th></tr></thead>
-  <tbody>
-    {% for item in submissions %}<tr>
-      {% if user.role == "lecturer" %}<td>{{ item.student }}</td>{% endif %}
-      <td><a href="{% url 'submission_detail' item.pk %}">Version {{ item.version }}</a></td>
-      <td>{{ item.submitted_at|date:"j M Y, H:i" }}{% if item.is_late %} (late){% endif %}</td>
-      <td>{{ item.get_status_display }}</td>
-      <td>{% if user.role == "lecturer" or item.decision %}<a href="{% url 'report' item.pk %}">Open report</a>{% endif %} {% if item.decision == "no_action" %}No action{% elif item.decision == "discuss" %}Discussion requested{% elif item.decision == "concern" %}Concern recorded{% else %}Awaiting review{% endif %}</td>
+<table class="stack" role="table">
+  <thead role="rowgroup"><tr role="row">{% if user.role == "lecturer" %}<th role="columnheader" scope="col">Student</th>{% endif %}<th role="columnheader" scope="col">Version</th><th role="columnheader" scope="col">Submitted</th><th role="columnheader" scope="col">Status</th><th role="columnheader" scope="col">Evidence report</th></tr></thead>
+  <tbody role="rowgroup">
+    {% for item in submissions %}<tr role="row">
+      {% if user.role == "lecturer" %}<th role="rowheader" scope="row">{{ item.student }}</th>{% endif %}
+      <td role="cell" data-label="Version"><a href="{% url 'submission_detail' item.pk %}" aria-label="Version {{ item.version }}">{{ item.version }}</a></td>
+      <td role="cell" data-label="Submitted">{{ item.submitted_at|date:"j M Y, H:i" }}{% if item.is_late %} (late){% endif %}</td>
+      <td role="cell" data-label="Status">{{ item.get_status_display }}</td>
+      <td role="cell" data-label="Evidence report">{% if user.role == "lecturer" or item.decision %}<a href="{% url 'report' item.pk %}">Open report</a>{% endif %} {% if item.decision == "no_action" %}No action{% elif item.decision == "discuss" %}Discussion requested{% elif item.decision == "concern" %}Concern recorded{% else %}Awaiting review{% endif %}</td>
     </tr>{% endfor %}
   </tbody>
 </table>
