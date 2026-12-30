@@ -25,9 +25,11 @@ services:
       - "127.0.0.1:8000:8000"
     volumes:
       - .:/app
+      - files:/data
     depends_on:
       db:
         condition: service_healthy
 
 volumes:
   db:
+  files:

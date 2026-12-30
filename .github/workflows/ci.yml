@@ -27,6 +27,7 @@ jobs:
           --health-retries 10
     env:
       DJANGO_SECRET_KEY: ci-only-not-a-real-secret
+      RECORD_KEY: ci-only-not-a-real-key
       DJANGO_DEBUG: "true"
       DATABASE_URL: postgres://integrity:ci-only@localhost:5432/integrity
     steps:

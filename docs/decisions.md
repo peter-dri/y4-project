@@ -44,4 +44,24 @@ Blocking by address alone would lock out a whole campus network; blocking by ema
 
 ## 11. Append-only audit log
 
-Application code cannot change or delete audit events. A database administrator still could; only submission records (milestone 3) get database-level protection.
+Application code cannot change or delete audit events. A database administrator still could; only submission records get database-level protection.
+
+## 12. One lock around each new record
+
+Uploads are hashed and stored first. A PostgreSQL advisory lock then covers only the version number, submission row and record, so simultaneous submissions queue briefly and cannot fork the chain. Unique constraints on the sequence and previous hash back this up.
+
+## 13. The chain stores numbers, not foreign keys
+
+Study data can then be deleted without touching the chain. Student IDs are HMAC-SHA-256 values made with `RECORD_KEY`, which is kept outside the database. A missing file counts as purged only if a purge record exists; the purge command itself comes in milestone 9.
+
+## 14. The outside copy is a growing list
+
+`export_latest_hash` adds a line instead of overwriting, and first checks that earlier exports still match. Otherwise a scheduled export could replace the evidence of tampering with a fresh hash.
+
+## 15. Repeated identical uploads
+
+Sending the same file twice in a row returns the existing receipt, so a double click does not create a second version.
+
+## 16. Late work
+
+The brief does not say what happens after the due date. Late work is accepted and marked as late, leaving the decision to the lecturer.

@@ -6,7 +6,7 @@ BSc Computer Science project, Department of Computer Science, Tharaka University
 
 ## Status
 
-Milestones 1 and 2 of 9 are complete: project setup, accounts, roles, units, enrolments and permissions. There are no assignments, uploads or screening yet.
+Milestones 1 to 3 of 9 are complete: project setup, accounts and permissions, assignments, uploads and tamper-evident submission records. Files are stored but not screened yet.
 
 ## Run without Docker
 
@@ -39,7 +39,7 @@ You need Python 3.12 and PostgreSQL 18.
    cp .env.example .env
    ```
 
-3. Edit `.env`: set `DJANGO_SECRET_KEY`, and put your database password in `DATABASE_URL`.
+3. Edit `.env`: set `DJANGO_SECRET_KEY` and `RECORD_KEY` to two different random values, and put your database password in `DATABASE_URL`.
 
 4. Create the tables, create the first admin account and start the site. On Linux or macOS use `.venv/bin/python`.
 
@@ -53,7 +53,7 @@ Open <http://localhost:8000>. <http://localhost:8000/healthz/> reports whether t
 
 ## Run with Docker
 
-Copy `.env.example` to `.env`, set `DJANGO_SECRET_KEY` and `POSTGRES_PASSWORD`, then run:
+Copy `.env.example` to `.env`, set `DJANGO_SECRET_KEY`, `RECORD_KEY` and `POSTGRES_PASSWORD`, then run:
 
 ```sh
 docker compose up --build
@@ -79,6 +79,21 @@ Only admins create accounts; there is no public registration. Sign in as an admi
 
 Five wrong passwords block that email at that network address for 15 minutes. To unblock everyone at once, run `manage.py axes_reset`.
 
+## Submission records
+
+Every submission adds a record that includes the file's SHA-256 hash and the hash of the record before it. Changing or removing a file or record therefore shows up when the chain is checked. This makes the records tamper-evident: it detects changes, it does not prevent them.
+
+```powershell
+.venv\Scripts\python manage.py verify_records
+.venv\Scripts\python manage.py export_latest_hash
+```
+
+`verify_records` exits with an error if it finds a problem. Admins can also run it from **Check records** on the site.
+
+`export_latest_hash` saves the latest hash to `CHAIN_EXPORT_FILE`. Run it daily with Windows Task Scheduler or cron, and point it at storage the server administrator cannot alter. It refuses to run if the database no longer matches an earlier export.
+
+Uploads are stored in `PRIVATE_FILES_ROOT` (default `var/files`). Back up that folder, the database and `RECORD_KEY` together, and keep the key's backup separate from the data.
+
 ## Tests and checks
 
 ```powershell
@@ -101,7 +116,10 @@ Edit `requirements/base.in` or `requirements/dev.in`, then regenerate the pinned
 
 ## Known limitations
 
-- Milestones 3 to 9 are not built yet.
+- Milestones 4 to 9 are not built yet, so submissions stay at "Waiting for screening".
+- Someone with full database access could remove records added since the last export without being detected, or rewrite the chain if they can also alter the outside copy.
+- The video length limit is not checked yet; that comes with video screening. Encrypted PDFs are accepted now and will be reported during text extraction.
+- File size is checked after the upload arrives. In production, also set a request size limit in the web server.
 - The platform does not send email. Admins pass on password links themselves, and an admin who creates a link could use it, so every link is recorded in the audit log.
 - Behind a reverse proxy, the login limit sees the proxy's address for everyone until client address handling is configured.
 - Never commit student work, dataset samples, model weights or `.env`. The `.gitignore` covers the expected locations, but check before committing.
