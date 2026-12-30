@@ -104,3 +104,27 @@ The brief lets students see their report and decision. Hidden notes would underm
 ## 25. The report checks the record each time
 
 Opening a report recalculates the hash of its own file and record. The links between records are covered by `verify_records`, which checks the whole chain.
+
+## 26. Models are stored as numbers, not Python objects
+
+The scaler, coefficients, threshold and ranges are saved together as JSON in the database with a hash. Scoring needs no machine-learning library, loading a model cannot run code, and a changed model is refused.
+
+## 27. How the score is made
+
+Each contribution is a coefficient times a standardised value. The contributions and a starting value are added and passed through the logistic function to give 0 to 100. It is not a probability of AI use, because training balances the two labels and the real share of AI-written work is unknown.
+
+## 28. Threshold
+
+It is the lowest score that keeps cross-validated false positives within the chosen limit on development samples. With few human samples the true rate can still be well above the limit, so evaluation shows confidence intervals.
+
+## 29. What stays together in a split
+
+Samples that share an author, a source sample or identical content. AI samples with neither an author nor a source are grouped by prompt.
+
+## 30. A third set, "extra"
+
+The brief asks for a separate non-native English test but gives the manifest only `public` and `local`. `extra` marks it, so it can never be used for training.
+
+## 31. A person activates a model
+
+Training and evaluation never change what students and lecturers see. Models trained on a dataset whose name starts with "synthetic" cannot be activated by command. Work that already has a decision is never scored again, and rescored work must be opened again before a decision.
