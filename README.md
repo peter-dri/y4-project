@@ -6,7 +6,7 @@ BSc Computer Science project, Department of Computer Science, Tharaka University
 
 ## Status
 
-Milestones 1 to 4 of 9 are complete: project setup, accounts and permissions, assignments and uploads, tamper-evident submission records, and text extraction with writing-style features. There is no evidence report or risk score yet.
+Milestones 1 to 5 of 9 are complete: project setup, accounts and permissions, assignments and uploads, tamper-evident submission records, text extraction with writing-style features, and the evidence report with lecturer decisions and student responses. There is no risk score yet, because no model has been trained.
 
 ## Run without Docker
 
@@ -85,6 +85,14 @@ Only admins create accounts; there is no public registration. Sign in as an admi
 
 Five wrong passwords block that email at that network address for 15 minutes. To unblock everyone at once, run `manage.py axes_reset`.
 
+## Reviewing work
+
+1. A lecturer opens an assignment and chooses **Open report** beside a submission.
+2. After reading the finished report, they record **No action**, **Request discussion** or **Record concern**. The last two need notes, which the student can read.
+3. The student can then open the same report and send a response. Before a decision they see only their receipt, the status and any problem reading the file.
+
+A decision closes resubmission for that student and assignment. The lecturer can reopen it from the report. A new decision never replaces an earlier one; both stay in the history.
+
 ## Submission records
 
 Every submission adds a record that includes the file's SHA-256 hash and the hash of the record before it. Changing or removing a file or record therefore shows up when the chain is checked. This makes the records tamper-evident: it detects changes, it does not prevent them.
@@ -122,7 +130,8 @@ Edit `requirements/base.in` or `requirements/dev.in`, then regenerate the pinned
 
 ## Known limitations
 
-- Milestones 5 to 9 are not built yet. Features are calculated and stored, but there is no page that shows them, and videos stay at "Waiting for screening".
+- Milestones 6 to 9 are not built yet. Reports show no typical ranges, contributions or course-material matches, and videos stay at "Waiting for screening", so no decision can be recorded on them.
+- The platform sends no notifications. Students and lecturers have to sign in to see new reports, decisions and responses.
 - PDFs store lines, not paragraphs, so paragraphs, cover pages, headers and reference lists are found by estimate and can be wrong. Text in Word tables, text boxes and footnotes is not analysed.
 - Syllable counts, and so the reading level, are estimates. The language check only measures how many common English words appear.
 - On Windows the extraction process has a time limit but no memory limit.

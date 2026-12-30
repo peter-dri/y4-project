@@ -88,3 +88,19 @@ Common function words make up about half of English prose. A text with under 20%
 ## 21. Retry rules
 
 A problem with the file itself fails at once with a message for the student. Any other error is tried three times. A job whose worker disappeared is released after the time limit plus five minutes, and a late result from the old worker is ignored.
+
+## 22. What counts as having read the report
+
+The server accepts a decision only if the audit log shows that this lecturer opened the report for this version after its screening finished. Opening an unfinished report does not count. This proves the report was opened, not that it was read carefully.
+
+## 23. When resubmission is closed
+
+A decision on any version closes the assignment for that student until a lecturer reopens it. It stays open until the next decision. The check runs inside the submission lock, not only on the page.
+
+## 24. Students can read the lecturer's notes
+
+The brief lets students see their report and decision. Hidden notes would undermine that, so the form tells the lecturer that the student will see them.
+
+## 25. The report checks the record each time
+
+Opening a report recalculates the hash of its own file and record. The links between records are covered by `verify_records`, which checks the whole chain.
