@@ -1,4 +1,5 @@
 import io
+import os
 import zipfile
 from datetime import timedelta
 
@@ -9,6 +10,10 @@ from django.utils import timezone
 from accounts.models import User
 from submissions.models import Assignment
 from units.models import Enrolment, Unit, UnitLecturer
+
+# Tests run side by side, so each process should use one maths thread.
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 PASSWORD = "synthetic-pass-123"
 
